@@ -131,8 +131,8 @@ class CaseDetail(BaseModel):
 class DecisionCreate(BaseModel):
     account_id: str = Field(min_length=1, max_length=24)
     chosen_action: str = Field(min_length=1, max_length=20)
-    legal_basis: str = ""
-    note: str = ""
+    legal_basis: str = Field(default="", max_length=500)
+    note: str = Field(default="", max_length=1000)
 
 
 
@@ -154,7 +154,8 @@ class DecisionOut(ORMModel):
 
 
 class DecisionNote(BaseModel):
-    note: str = ""
+    note: str = Field(default="", max_length=1000)
+    legal_basis: str = Field(default="", max_length=500)
 
 
 class AuditOut(ORMModel):

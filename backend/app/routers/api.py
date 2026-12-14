@@ -657,6 +657,11 @@ def approve_decision(
             status_code=400,
             detail=f"Decision {decision_id} is already {req.status.replace('_', ' ')} and cannot be approved again.",
         )
+    if (req.requested_by or "").strip().lower() == user.email.strip().lower():
+        raise HTTPException(
+            status_code=400,
+            detail="The person who requested a hold cannot approve it. Sign in as another supervisor.",
+        )
 
     body_basis = (getattr(payload, "legal_basis", None) or "").strip()
     existing_basis = (getattr(req, "legal_basis", None) or "").strip()
