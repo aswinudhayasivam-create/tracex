@@ -380,7 +380,7 @@ export function CasePage({ caseId, user, onBack }) {
                   <p className="break-words">{describeDetail(row.detail, holderFor)}</p>
                   {isJsonDetail(row.detail) && (
                     <details className="mt-1">
-                      <summary className="cursor-pointer text-xs text-[#64748b]">
+                      <summary className="cursor-pointer text-xs text-[#8ba0bd]">
                         Machine payload
                       </summary>
                       <pre className="mt-1 max-w-full whitespace-pre-wrap break-words rounded border border-[#1e2a3f] bg-[#0b1220] p-2 text-xs text-[#8ba0bd]">
@@ -652,7 +652,7 @@ export function PrePaymentPage() {
         <button type="submit" className="btn-primary" disabled={busy}>
           {busy ? "Checking…" : "Check payee"}
         </button>
-        <p className="text-xs leading-relaxed text-[#64748b]">
+        <p className="text-xs leading-relaxed text-[#8ba0bd]">
           This scores the payee account against its own history, so the same account gives the same
           answer whatever amount is typed. A real bank would also weigh the amount and the payer.
         </p>
@@ -762,7 +762,7 @@ export function AuditPage() {
                     <p className="break-words">{describeDetail(r.detail)}</p>
                     {isJsonDetail(r.detail) && (
                       <details className="mt-1">
-                        <summary className="cursor-pointer text-xs text-[#64748b]">
+                        <summary className="cursor-pointer text-xs text-[#8ba0bd]">
                           Machine payload
                         </summary>
                         <pre className="mt-1 whitespace-pre-wrap break-words rounded border border-[#1e2a3f] bg-[#0b1220] p-2 text-xs">

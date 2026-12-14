@@ -142,7 +142,7 @@ export default function NodePanel({
         <div>
           <div className="flex items-center justify-between gap-2">
             <h4 className="label">Why this score</h4>
-            <span className="text-xs uppercase tracking-wider text-[#64748b]">
+            <span className="text-xs uppercase tracking-wider text-[#8ba0bd]">
               {node.reason_source === "rules" ? "explained from the rules" : "explained from the model"}
             </span>
           </div>
@@ -178,7 +178,7 @@ export default function NodePanel({
 
         <div>
           <h4 className="label">Key numbers</h4>
-          <p className="mt-2 text-xs leading-relaxed text-[#64748b]">
+          <p className="mt-2 text-xs leading-relaxed text-[#8ba0bd]">
             On trail counts only movement inside the traced path. The reasons describe the whole account
             over the same window: {node.window_txn_count ?? 0} transfers, {node.window_unique_senders ?? 0} senders,
             {node.window_unique_receivers ?? 0} receivers.
@@ -235,7 +235,7 @@ export default function NodePanel({
               </div>
             </div>
           </div>
-          <p className="mt-2 text-xs leading-relaxed text-[#64748b]">
+          <p className="mt-2 text-xs leading-relaxed text-[#8ba0bd]">
             Tier set by the{" "}
             <span className="text-[#e6edf7]">
               {Number(node.risk_score) >= Number(node.rule_score ?? 0) ? "model" : "rules"}

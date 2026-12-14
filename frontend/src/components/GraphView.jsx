@@ -92,7 +92,7 @@ export default function GraphView({ nodes = [], edges = [], selectedId, onSelect
               "text-wrap": "wrap",
               "text-max-width": 110,
               "text-valign": "bottom",
-              "text-margin-y": 5,
+              "text-margin-y": 8,
               "text-outline-color": "#0b1220",
               "text-outline-width": 2,
               "border-width": 2,
@@ -113,8 +113,8 @@ export default function GraphView({ nodes = [], edges = [], selectedId, onSelect
                 const amt = ele.data("amount") || 0;
                 return Math.max(1.5, Math.min(6, 1.5 + Math.log10(Math.max(10, amt)) * 0.8));
               },
-              "line-color": "#334155",
-              "target-arrow-color": "#334155",
+              "line-color": "#475569",
+              "target-arrow-color": "#475569",
               "target-arrow-shape": "triangle",
               "curve-style": "bezier",
               label: "data(label)",
@@ -159,7 +159,7 @@ export default function GraphView({ nodes = [], edges = [], selectedId, onSelect
         name: "breadthfirst",
         roots: victim ? `#${CSS.escape(victim.account_id)}` : undefined,
         directed: true,
-        spacingFactor: 1.2,
+        spacingFactor: 1.35,
         animate: false,
         padding: 28,
       }).run();
@@ -189,7 +189,8 @@ export default function GraphView({ nodes = [], edges = [], selectedId, onSelect
       // On a phone the rupee labels sit on top of the account names, so the edges
       // keep their arrows and lose their text, and the node labels shrink a step.
       cy.edges().style({ "text-opacity": narrow ? 0 : 1 });
-      cy.nodes().style({ "font-size": narrow ? 8 : 10 });
+      // A phone was rendering these labels at roughly six pixels, which nobody can read.
+      cy.nodes().style({ "font-size": narrow ? 10 : 10 });
       cy.fit(undefined, narrow ? 16 : 24);
     };
     fit();

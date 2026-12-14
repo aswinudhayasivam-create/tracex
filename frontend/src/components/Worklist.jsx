@@ -73,9 +73,11 @@ export default function Worklist({ nodes = [], selectedId, onSelect }) {
                   <span className="chip whitespace-nowrap text-[#38bdf8]">{n.decision.status}</span>
                 )}
               </div>
-              <div className="mt-1.5 text-xs text-[#8ba0bd]">
-                Action: <span className="text-[#e6edf7]">{n.action_label}</span>
-              </div>
+              {n.action_label !== (n.tier_label || n.tier) && (
+                <div className="mt-1.5 text-xs text-[#8ba0bd]">
+                  Action: <span className="text-[#e6edf7]">{n.action_label}</span>
+                </div>
+              )}
             </button>
           );
         })}

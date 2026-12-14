@@ -294,7 +294,7 @@ export default function App() {
                 key={item.key}
                 type="button"
                 onClick={() => go(item.key)}
-                className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
+                className={`shrink-0 whitespace-nowrap rounded-full border px-3.5 py-2.5 text-xs font-medium transition-colors ${
                   active
                     ? "border-[#38bdf8]/30 bg-[#38bdf8]/15 text-[#38bdf8]"
                     : "border-[#1e2a3f] text-[#8ba0bd]"
