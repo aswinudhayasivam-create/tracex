@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
+import { describeDetail, isJsonDetail, rawDetail } from "./auditText";
 import {
   auditLog,
   createCase,
@@ -286,6 +287,8 @@ export function CasePage({ caseId, user, onBack }) {
   const nodes = detail.nodes || [];
   const edges = detail.edges || [];
   const selectedNode = nodes.find((n) => n.account_id === selectedId) || null;
+  const holderFor = (accId) =>
+    (nodes.find((n) => n.account_id === accId) || {}).holder_name || null;
 
   return (
     <div className="space-y-5">
@@ -368,7 +371,19 @@ export function CasePage({ caseId, user, onBack }) {
                     {row.entity_type} #{row.entity_id}
                   </span>
                 </div>
-                <span className="font-mono text-xs text-[#8ba0bd]">{row.detail}</span>
+                <div className="w-full min-w-0 text-xs text-[#8ba0bd]">
+                  <p className="break-words">{describeDetail(row.detail, holderFor)}</p>
+                  {isJsonDetail(row.detail) && (
+                    <details className="mt-1">
+                      <summary className="cursor-pointer text-xs text-[#64748b]">
+                        Machine payload
+                      </summary>
+                      <pre className="mt-1 max-w-full whitespace-pre-wrap break-words rounded border border-[#1e2a3f] bg-[#0b1220] p-2 text-xs text-[#8ba0bd]">
+                        {rawDetail(row.detail)}
+                      </pre>
+                    </details>
+                  )}
+                </div>
               </div>
             ))}
           </div>
@@ -732,8 +747,18 @@ export function AuditPage() {
                   <td className="whitespace-nowrap px-3 py-2 text-[#8ba0bd]">
                     {r.entity_type} #{r.entity_id}
                   </td>
-                  <td className="max-w-md truncate px-3 py-2 font-mono text-xs text-[#8ba0bd]">
-                    {r.detail}
+                  <td className="max-w-md px-3 py-2 text-xs text-[#8ba0bd]">
+                    <p className="break-words">{describeDetail(r.detail)}</p>
+                    {isJsonDetail(r.detail) && (
+                      <details className="mt-1">
+                        <summary className="cursor-pointer text-xs text-[#64748b]">
+                          Machine payload
+                        </summary>
+                        <pre className="mt-1 whitespace-pre-wrap break-words rounded border border-[#1e2a3f] bg-[#0b1220] p-2 text-xs">
+                          {rawDetail(r.detail)}
+                        </pre>
+                      </details>
+                    )}
                   </td>
                 </tr>
               ))}

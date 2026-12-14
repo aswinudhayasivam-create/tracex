@@ -252,7 +252,13 @@ export default function NodePanel({ node, onDecide, busy = false, canApproveHint
           {hasDecision && (
             <div className="flex flex-wrap items-center gap-2 text-xs">
               <span className="chip border-[#38bdf8]/40 text-[#38bdf8]">
-                {node.decision.status} · {node.decision.chosen_action}
+                {node.decision.status} ·{" "}
+                {{
+                  monitor: "Monitor",
+                  verify: "Verify holder",
+                  escalate: "Escalate to fraud cell",
+                  hold: "Hold request",
+                }[node.decision.chosen_action] || node.decision.chosen_action}
               </span>
               <span className="text-[#8ba0bd]">
                 Requested by {node.decision.requested_by}
