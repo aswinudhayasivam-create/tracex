@@ -1,0 +1,50 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: #0b1220;
+    color: #e6edf7;
+    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+      "Helvetica Neue", Arial, sans-serif;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-xl border border-[#1e2a3f] bg-[#111a2b] p-4 shadow-sm;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-[#1e2a3f] bg-[#0b1220]/80 px-2.5 py-0.5 text-xs font-medium text-[#e6edf7];
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-[#1e2a3f] bg-[#111a2b] px-3.5 py-2 text-sm font-medium text-[#e6edf7] transition-colors hover:border-[#38bdf8]/50 hover:bg-[#162238] disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-[#38bdf8]/40 bg-[#38bdf8] px-3.5 py-2 text-sm font-semibold text-[#0b1220] transition-colors hover:bg-[#7dd3fc] disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-transparent bg-transparent px-3 py-1.5 text-sm font-medium text-[#8ba0bd] transition-colors hover:bg-[#1e2a3f]/60 hover:text-[#e6edf7] disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .input {
+    @apply w-full rounded-lg border border-[#1e2a3f] bg-[#0b1220] px-3 py-2 text-sm text-[#e6edf7] placeholder-[#8ba0bd]/70 outline-none transition-colors focus:border-[#38bdf8] focus:ring-1 focus:ring-[#38bdf8];
+  }
+
+  .label {
+    @apply mb-1.5 block text-xs font-medium uppercase tracking-wider text-[#8ba0bd];
+  }
+
+  .table-row {
+    @apply border-b border-[#1e2a3f] transition-colors hover:bg-[#162238]/70;
+  }
+}
