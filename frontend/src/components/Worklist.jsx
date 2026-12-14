@@ -9,6 +9,8 @@ const TIER_CHIP = {
 
 function formatINR(value) {
   const num = Math.round(Number(value) || 0);
+  if (!Number.isFinite(num)) return "\u20b9\u2014";
+  if (Math.abs(num) >= 1e11) return `\u20b9${(num / 1e7).toLocaleString("en-IN")} crore`;
   return `\u20b9${num.toLocaleString("en-IN")}`;
 }
 

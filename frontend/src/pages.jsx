@@ -17,6 +17,8 @@ import Worklist from "./components/Worklist";
 
 function formatINR(value) {
   const num = Math.round(Number(value) || 0);
+  if (!Number.isFinite(num)) return "₹—";
+  if (Math.abs(num) >= 1e11) return `₹${(num / 1e7).toLocaleString("en-IN")} crore`;
   return `₹${num.toLocaleString("en-IN")}`;
 }
 
@@ -151,7 +153,7 @@ export function CasesPage({ onOpenCase, user }) {
               />
             </div>
             <div>
-              <label className="label">Incident time (IST)</label>
+              <label className="label">Incident time (UTC)</label>
               <input
                 type="datetime-local"
                 className="input"
@@ -199,8 +201,10 @@ export function CasesPage({ onOpenCase, user }) {
                 <span className="chip uppercase">{c.status}</span>
               </div>
               <div className="mt-2 flex items-baseline justify-between gap-2">
-                <span className="text-base font-semibold text-[#e6edf7]">{c.victim_name}</span>
-                <span className="text-base font-bold tabular-nums text-[#e6edf7]">
+                <span className="min-w-0 break-words text-base font-semibold text-[#e6edf7]">
+                  {c.victim_name}
+                </span>
+                <span className="min-w-0 break-words text-right text-base font-bold tabular-nums text-[#e6edf7]">
                   {formatINR(c.reported_amount)}
                 </span>
               </div>
@@ -301,7 +305,7 @@ export function CasePage({ caseId, user, onBack }) {
             <span className="font-mono text-sm font-semibold text-[#38bdf8]">{c.reference}</span>
             <h1 className="break-words text-lg font-bold text-[#e6edf7]">{c.victim_name}</h1>
           </div>
-          <p className="mt-1 text-xs text-[#8ba0bd]">
+          <p className="mt-1 break-words text-xs text-[#8ba0bd]">
             Reported {formatINR(c.reported_amount)} · Incident {formatTime(c.incident_at)} · Window{" "}
             {formatTime(totals.window_start)} to {formatTime(totals.window_end)}
           </p>
@@ -351,6 +355,7 @@ export function CasePage({ caseId, user, onBack }) {
         node={selectedNode}
         onDecide={handleDecide}
         busy={busy || user?.role === "viewer"}
+        readOnly={user?.role === "viewer"}
         canApproveHint={user?.role === "supervisor" || user?.role === "admin"}
       />
 
@@ -586,6 +591,10 @@ export function PrePaymentPage() {
   }
 
   const nudgeMeta = {
+    unknown: {
+      style: "border-[#64748b]/50 bg-[#64748b]/15 text-[#cbd5e1]",
+      headline: "No history on this account yet",
+    },
     green: {
       style: "border-[#22c55e]/40 bg-[#22c55e]/15 text-[#86efac]",
       headline: "This account looks normal for now",
@@ -600,7 +609,11 @@ export function PrePaymentPage() {
     },
   };
 
-  const banner = result ? nudgeMeta[result.nudge] || nudgeMeta.green : null;
+  const banner = result
+    ? result.known === false
+      ? nudgeMeta.unknown
+      : nudgeMeta[result.nudge] || nudgeMeta.green
+    : null;
 
   return (
     <div className="mx-auto max-w-2xl space-y-5">
@@ -655,9 +668,7 @@ export function PrePaymentPage() {
         <div className="card space-y-4">
           <div className={`rounded-lg border p-4 ${banner.style}`}>
             <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
-              <span className="text-base font-bold leading-snug">
-                {result.known === false ? "No history on this account yet" : banner.headline}
-              </span>
+              <span className="text-base font-bold leading-snug">{banner.headline}</span>
               <span className="shrink-0 self-start whitespace-nowrap rounded-full border border-current/30 px-2 py-0.5 text-xs font-semibold opacity-90 sm:self-auto">
                 Internal demo score {Math.round(Number(result.risk_score) || 0)}/100
               </span>

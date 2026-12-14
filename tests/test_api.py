@@ -263,7 +263,7 @@ def test_prepayment_check_known_and_unknown(
     assert unknown_resp.status_code == 200, unknown_resp.text
     unknown_body = unknown_resp.json()
     assert unknown_body["known"] is False
-    assert unknown_body["nudge"] == "green"
+    assert unknown_body["nudge"] == "unknown"
 
 
 def test_reasons_match_the_engine_that_produced_the_score(client, analyst_headers, monkeypatch):

@@ -11,6 +11,8 @@ const TIER_COLORS = {
 
 function formatINR(value) {
   const num = Math.round(Number(value) || 0);
+  if (!Number.isFinite(num)) return "₹—";
+  if (Math.abs(num) >= 1e11) return `₹${(num / 1e7).toLocaleString("en-IN")} crore`;
   return `₹${num.toLocaleString("en-IN")}`;
 }
 

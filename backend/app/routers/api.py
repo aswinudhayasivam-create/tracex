@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import inspect
 import json
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -244,6 +244,9 @@ def create_case(
     db: Session = Depends(get_db),
     user: User = Depends(require_roles("analyst", "supervisor", "admin")),
 ) -> CaseSummary:
+    payload.victim_account_id = (payload.victim_account_id or "").strip().upper()
+    payload.first_receiver_id = (payload.first_receiver_id or "").strip().upper()
+
     victim = db.scalar(select(Account).where(Account.id == payload.victim_account_id))
     if victim is None:
         raise HTTPException(
@@ -258,7 +261,24 @@ def create_case(
             detail=f"First receiver account {payload.first_receiver_id} was not found",
         )
 
+    if victim.id == first_receiver.id:
+        raise HTTPException(
+            status_code=400,
+            detail="The victim account and the first receiver must be different accounts.",
+        )
+
+    if float(payload.reported_amount) > 1e11:
+        raise HTTPException(
+            status_code=400,
+            detail="Reported amount is too large for this demo. Use 1,000 crore rupees or less.",
+        )
+
     incident_at = payload.incident_at.replace(tzinfo=None) if payload.incident_at.tzinfo else payload.incident_at
+    if incident_at.replace(tzinfo=timezone.utc) > utcnow():
+        raise HTTPException(
+            status_code=400,
+            detail="The incident time cannot be in the future. Times are UTC.",
+        )
     reported_raw = getattr(payload, "reported_at", None) or utcnow()
     reported_at = reported_raw.replace(tzinfo=None) if reported_raw.tzinfo else reported_raw
 
@@ -511,11 +531,28 @@ def create_decision(
     if case is None:
         raise HTTPException(status_code=404, detail=f"Case {case_id} was not found")
 
+    payload.account_id = (payload.account_id or "").strip().upper()
+
     trail = tracer.build_trail(db, case)
     if payload.account_id not in trail.nodes:
         raise HTTPException(
             status_code=400,
             detail=f"Account {payload.account_id} is not on the money trail for case {case.reference}",
+        )
+
+    already = db.scalar(
+        select(ActionRequest).where(
+            ActionRequest.case_id == case.id,
+            ActionRequest.account_id == payload.account_id,
+        )
+    )
+    if already is not None:
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                f"A decision is already recorded for {payload.account_id} on case "
+                f"{case.reference}. A second decision would leave two answers on one account."
+            ),
         )
 
     chosen = payload.chosen_action.strip().lower()
@@ -541,6 +578,12 @@ def create_decision(
     recommended = getattr(payload, "recommended_action", None) or chosen
     note = (getattr(payload, "note", None) or "").strip() or None
 
+    # Snapshot the score the analyst saw, so the approvals queue shows a real number.
+    try:
+        decision_score = float(risk.score_account(db, payload.account_id, trail.totals["window_end"])["score"])
+    except Exception:  # noqa: BLE001
+        decision_score = 0.0
+
     req_data = {
         "case_id": case.id,
         "account_id": payload.account_id,
@@ -551,7 +594,7 @@ def create_decision(
         "note": note,
         "requested_by": user.email,
         "requested_at": utcnow(),
-        "risk_score": 0.0,
+        "risk_score": decision_score,
     }
     req = ActionRequest(**_filter_kwargs(ActionRequest, req_data))
     db.add(req)
@@ -609,6 +652,11 @@ def approve_decision(
     req = db.scalar(select(ActionRequest).where(ActionRequest.id == decision_id))
     if req is None:
         raise HTTPException(status_code=404, detail=f"Decision {decision_id} was not found")
+    if req.status != "pending_approval":
+        raise HTTPException(
+            status_code=400,
+            detail=f"Decision {decision_id} is already {req.status.replace('_', ' ')} and cannot be approved again.",
+        )
 
     body_basis = (getattr(payload, "legal_basis", None) or "").strip()
     existing_basis = (getattr(req, "legal_basis", None) or "").strip()
@@ -659,6 +707,11 @@ def reject_decision(
     req = db.scalar(select(ActionRequest).where(ActionRequest.id == decision_id))
     if req is None:
         raise HTTPException(status_code=404, detail=f"Decision {decision_id} was not found")
+    if req.status != "pending_approval":
+        raise HTTPException(
+            status_code=400,
+            detail=f"Decision {decision_id} is already {req.status.replace('_', ' ')} and cannot be rejected.",
+        )
 
     body_note = (getattr(payload, "note", None) or "").strip()
     if body_note:
@@ -726,7 +779,7 @@ def prepayment_check(
         getattr(payload, "payee_account_id", None)
         or getattr(payload, "account_id", None)
         or ""
-    ).strip()
+    ).strip().upper()
     amount = float(getattr(payload, "amount", 0.0) or 0.0)
 
     payee = db.scalar(select(Account).where(Account.id == payee_id))
@@ -742,10 +795,10 @@ def prepayment_check(
             "payee_account_id": payee_id,
             "holder_name": None,
             "known": False,
-            "nudge": "green",
+            "nudge": "unknown",
             "risk_score": 0.0,
-            "tier": "monitor",
-            "tier_label": "Monitor",
+            "tier": "unknown",
+            "tier_label": "No history",
             "reasons": [unknown_reason],
         }
         return PrePaymentOut(**{k: v for k, v in out_data.items() if k in PrePaymentOut.model_fields})

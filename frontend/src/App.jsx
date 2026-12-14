@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { TOKEN_KEY, health, login, me } from "./api";
 import {
   ApprovalsPage,
@@ -8,6 +8,22 @@ import {
   ModelCardPage,
   PrePaymentPage,
 } from "./pages";
+
+const PAGES = ["cases", "approvals", "prepayment", "audit", "model"];
+
+// Every screen lives in the URL hash, so the back button returns to the case list
+// and a single case can be linked to and opened directly.
+function readHash() {
+  const raw = window.location.hash.replace(/^#\/?/, "");
+  const [name, id] = raw.split("/");
+  if (name === "case" && id) {
+    const caseId = Number(id);
+    if (Number.isFinite(caseId)) return { page: "case", caseId };
+    return { page: "cases", caseId: null };
+  }
+  if (PAGES.includes(name)) return { page: name, caseId: null };
+  return { page: "cases", caseId: null };
+}
 
 function BrandMark() {
   return (
@@ -54,14 +70,38 @@ export default function App() {
   const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY) || "");
   const [user, setUser] = useState(null);
   const [authLoading, setAuthLoading] = useState(Boolean(localStorage.getItem(TOKEN_KEY)));
-  const [page, setPage] = useState("cases");
-  const [selectedCaseId, setSelectedCaseId] = useState(null);
+  const [page, setPage] = useState(() => readHash().page);
+  const [selectedCaseId, setSelectedCaseId] = useState(() => readHash().caseId);
   const [notice, setNotice] = useState("");
 
   const [email, setEmail] = useState("analyst@traceguard.demo");
   const [password, setPassword] = useState("TraceGuard#2026");
   const [loginError, setLoginError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+
+  const go = useCallback((nextPage, caseId = null) => {
+    setPage(nextPage);
+    setSelectedCaseId(caseId);
+    const target =
+      nextPage === "case" && caseId !== null ? `#/case/${caseId}` : `#/${nextPage}`;
+    if (window.location.hash !== target) {
+      window.history.pushState(null, "", target);
+    }
+  }, []);
+
+  useEffect(() => {
+    const onHistory = () => {
+      const next = readHash();
+      setPage(next.page);
+      setSelectedCaseId(next.caseId);
+    };
+    window.addEventListener("hashchange", onHistory);
+    window.addEventListener("popstate", onHistory);
+    return () => {
+      window.removeEventListener("hashchange", onHistory);
+      window.removeEventListener("popstate", onHistory);
+    };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -113,7 +153,7 @@ export default function App() {
       setToken(res.access_token);
       const profile = await me();
       setUser(profile);
-      setPage("cases");
+      go("cases");
     } catch (err) {
       setLoginError(err.message || "Sign in failed");
     } finally {
@@ -125,13 +165,11 @@ export default function App() {
     localStorage.removeItem(TOKEN_KEY);
     setToken("");
     setUser(null);
-    setSelectedCaseId(null);
-    setPage("cases");
+    go("cases");
   }
 
   function openCase(id) {
-    setSelectedCaseId(id);
-    setPage("case");
+    go("case", id);
   }
 
   if (authLoading) {
@@ -225,7 +263,7 @@ export default function App() {
         <div className="flex min-h-14 flex-wrap items-center justify-between gap-x-3 gap-y-1 px-3 py-2 sm:px-5">
           <button
             type="button"
-            onClick={() => setPage("cases")}
+            onClick={() => go("cases")}
             className="min-w-0 text-left focus:outline-none"
           >
             <BrandMark />
@@ -255,7 +293,7 @@ export default function App() {
               <button
                 key={item.key}
                 type="button"
-                onClick={() => setPage(item.key)}
+                onClick={() => go(item.key)}
                 className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
                   active
                     ? "border-[#38bdf8]/30 bg-[#38bdf8]/15 text-[#38bdf8]"
@@ -279,7 +317,7 @@ export default function App() {
                 <button
                   key={item.key}
                   type="button"
-                  onClick={() => setPage(item.key)}
+                  onClick={() => go(item.key)}
                   className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors ${
                     active
                       ? "bg-[#38bdf8]/15 text-[#38bdf8] border border-[#38bdf8]/30"
@@ -299,7 +337,7 @@ export default function App() {
             <CasePage
               caseId={selectedCaseId}
               user={user}
-              onBack={() => setPage("cases")}
+              onBack={() => go("cases")}
             />
           )}
           {page === "approvals" && <ApprovalsPage />}

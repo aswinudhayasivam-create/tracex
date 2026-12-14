@@ -16,10 +16,18 @@ const ACTIONS = [
 
 function formatINR(value) {
   const num = Math.round(Number(value) || 0);
+  if (!Number.isFinite(num)) return "₹—";
+  if (Math.abs(num) >= 1e11) return `₹${(num / 1e7).toLocaleString("en-IN")} crore`;
   return `₹${num.toLocaleString("en-IN")}`;
 }
 
-export default function NodePanel({ node, onDecide, busy = false, canApproveHint = false }) {
+export default function NodePanel({
+  node,
+  onDecide,
+  busy = false,
+  readOnly = false,
+  canApproveHint = false,
+}) {
   const [holdOpen, setHoldOpen] = useState(false);
   const [legalBasis, setLegalBasis] = useState("");
   const [note, setNote] = useState("");
@@ -267,6 +275,13 @@ export default function NodePanel({ node, onDecide, busy = false, canApproveHint
             </div>
           )}
         </div>
+
+        {readOnly && (
+          <p className="mb-3 rounded-lg border border-[#1e2a3f] bg-[#0b1220] px-3 py-2 text-xs text-[#8ba0bd]">
+            Signed in as a viewer. You can read the whole case, but only an analyst or supervisor
+            can record an action.
+          </p>
+        )}
 
         <div className="flex flex-wrap gap-2">
           {ACTIONS.map((act) => {
