@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TraceGuard - money-trail demo</title>
+<meta name="description" content="TraceGuard follows a reported scam payment through the accounts it passed and gives an analyst one graded action per account." />
+<style>
+  :root{
+    --bg:#0B1220; --panel:#111A2B; --line:#1E2B42;
+    --ink:#E8EEF8; --muted:#93A3BC; --accent:#38BDF8;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1120px;margin:0 auto;padding:28px 24px 64px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:44px}
+  .mark{display:flex;align-items:center;gap:10px;font-weight:650;letter-spacing:.01em;font-size:17px}
+  .dot{width:10px;height:10px;border-radius:3px;background:var(--accent);box-shadow:0 0 16px rgba(56,189,248,.55)}
+  .tag{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+       border:1px solid var(--line);border-radius:999px;padding:5px 11px}
+  h1{font-size:44px;line-height:1.12;letter-spacing:-.02em;margin:0 0 20px;max-width:24ch;font-weight:680}
+  .lede{color:var(--muted);font-size:17px;max-width:62ch;margin:0 0 8px}
+  .lede strong{color:var(--ink);font-weight:600}
+  .shows{color:var(--muted);font-size:15px;max-width:62ch;margin:14px 0 30px}
+  .cta{display:inline-flex;align-items:center;gap:10px;background:var(--accent);color:#04121E;
+       font-weight:650;font-size:16px;text-decoration:none;padding:13px 22px;border-radius:10px}
+  .cta:hover{filter:brightness(1.06)}
+  .cta span{font-size:18px;line-height:1}
+  .hint{color:var(--muted);font-size:13px;margin:12px 0 0}
+  .shot{margin:44px 0 0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel)}
+  .shot img{display:block;width:100%;height:auto}
+  figcaption{color:var(--muted);font-size:13px;padding:12px 16px;border-top:1px solid var(--line)}
+  footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:13px;
+         display:flex;gap:24px;flex-wrap:wrap;justify-content:space-between}
+  @media (max-width:640px){h1{font-size:32px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="mark"><span class="dot"></span>TraceGuard</div>
+    <div class="tag">Synthetic demo</div>
+  </header>
+
+  <main>
+    <h1>Follow the money after the scam payment lands</h1>
+
+    <p class="lede">
+      A victim reports a fraud payment. The money is already gone from their account, and by the
+      time the report is filed it has passed through several accounts.
+    </p>
+    <p class="lede">
+      TraceGuard traces that payment forward through the accounts it reached, scores every account
+      on the trail, and gives the analyst <strong>one graded action per account with the reason
+      written in plain words</strong> - so a hold is placed on evidence, not on a hunch.
+    </p>
+    <p class="shows">
+      The demo runs a generated dataset: 431 accounts, 3,108 UPI transfers, and one mule ring of
+      13 accounts planted in the middle of it. Sign in as the analyst, the supervisor, the viewer
+      or the admin - the demo logins are on the sign-in screen.
+    </p>
+
+    <a class="cta" href="/app">Open the demo <span>&rarr;</span></a>
+    <p class="hint">Free instance: the first load after a quiet spell can take up to a minute to wake.</p>
+
+    <figure class="shot">
+      <img src="/landing/case-screen.png" alt="TraceGuard case screen: the reported account at the top of the trail, the ring of accounts below it, and a graded action on each account." />
+      <figcaption>The case screen: the reported account at the top, the trail below it, and a graded action on every account on the trail.</figcaption>
+    </figure>
+  </main>
+
+  <footer>
+    <span>Synthetic data only. No real bank, UPI or customer records are used.</span>
+    <span>Rules and a gradient-boosted model both score every account; the analyst sees which one produced the score.</span>
+  </footer>
+</div>
+</body>
+</html>
