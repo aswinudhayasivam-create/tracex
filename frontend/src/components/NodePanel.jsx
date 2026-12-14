@@ -227,6 +227,15 @@ export default function NodePanel({ node, onDecide, busy = false, canApproveHint
               </div>
             </div>
           </div>
+          <p className="mt-2 text-xs leading-relaxed text-[#64748b]">
+            Tier set by the{" "}
+            <span className="text-[#e6edf7]">
+              {Number(node.risk_score) >= Number(node.rule_score ?? 0) ? "model" : "rules"}
+            </span>
+            : model {Math.round(Number(node.risk_score) || 0)} against rules{" "}
+            {node.rule_score !== undefined ? Math.round(Number(node.rule_score)) : "—"}. Both scores
+            are always shown, and the higher one decides the action.
+          </p>
         </div>
       </div>
 

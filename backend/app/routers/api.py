@@ -426,9 +426,9 @@ def get_case_detail(
         rule_rank = tier_order.get(str(meta["rule_tier"]), 0)
         softened = rule_rank - model_rank >= 1
         false_positive_note = (
-            f"The rules alone would {meta['rule_tier_label'].lower()} this account; "
-            f"the model scores it {plan['score']:.0f} and clears it, so the analyst keeps it at "
-            f"{plan['tier_label'].lower()} unless something else on the trail says otherwise."
+            f"The rules alone would put this account at {meta['rule_tier_label']}, "
+            f"but the model scores it {plan['score']:.0f} and clears it. The analyst keeps it at "
+            f"{plan['tier_label']} unless something else on the trail says otherwise."
             if softened
             else None
         )

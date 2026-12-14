@@ -122,7 +122,9 @@ def _format_value(feature: str, raw_val: float) -> tuple[str, str]:
         val_str = str(int(round(raw_val)))
     elif feature in {"in_amount", "out_amount", "avg_amount", "max_amount"}:
         val_str = f"{raw_val:,.0f}"
-    elif feature in {"median_hold_minutes", "account_age_days", "dormancy_days"}:
+    elif feature in {"account_age_days", "dormancy_days"}:
+        val_str = f"{raw_val:.0f}"
+    elif feature == "median_hold_minutes":
         val_str = f"{raw_val:.0f}" if abs(raw_val - round(raw_val)) < 0.05 else f"{raw_val:.1f}"
     else:
         val_str = f"{raw_val:.2f}"

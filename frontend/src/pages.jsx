@@ -624,6 +624,10 @@ export function PrePaymentPage() {
         <button type="submit" className="btn-primary" disabled={busy}>
           {busy ? "Checking…" : "Check payee"}
         </button>
+        <p className="text-xs leading-relaxed text-[#64748b]">
+          This scores the payee account against its own history, so the same account gives the same
+          answer whatever amount is typed. A real bank would also weigh the amount and the payer.
+        </p>
       </form>
 
       {error && (
@@ -639,8 +643,8 @@ export function PrePaymentPage() {
               <span className="text-base font-bold leading-snug">
                 {result.known === false ? "No history on this account yet" : banner.headline}
               </span>
-              <span className="shrink-0 whitespace-nowrap font-mono text-sm font-bold">
-                Score {Math.round(Number(result.risk_score) || 0)}/100
+              <span className="shrink-0 self-start whitespace-nowrap rounded-full border border-current/30 px-2 py-0.5 text-xs font-semibold opacity-90 sm:self-auto">
+                Internal demo score {Math.round(Number(result.risk_score) || 0)}/100
               </span>
             </div>
             <p className="mt-1 text-xs opacity-90">
