@@ -56,7 +56,7 @@ function BrandMark() {
       </svg>
       <div className="flex min-w-0 items-center gap-2">
         <span className="truncate text-base font-bold tracking-tight text-[#e6edf7]">
-          TraceGuard
+          Trace X
         </span>
         <span className="hidden shrink-0 rounded border border-[#1e2a3f] bg-[#0b1220] px-1.5 py-0.5 text-xs font-medium uppercase tracking-wider text-[#8ba0bd] sm:inline">
           Fraud Ops

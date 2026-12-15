@@ -1,10 +1,10 @@
-# TraceGuard
+# Trace X
 
 Trace a reported scam payment, score every account on the trail, and act in proportion.
 
 When a customer reports a scam transfer, fraud analysts have minutes to trace where the money went before it leaves the bank. Most tools either dump a raw transaction table or freeze every account on the path, including innocent merchants and coerced students.
 
-TraceGuard traces the reported payment forward across accounts inside a 48-hour window, computes behavioural and trail features for every account reached, and ranks them with both a transparent rule engine and a gradient-boosted model. Each account receives plain-English reasons for its score and a graded action matched to its risk level.
+Trace X traces the reported payment forward across accounts inside a 48-hour window, computes behavioural and trail features for every account reached, and ranks them with both a transparent rule engine and a gradient-boosted model. Each account receives plain-English reasons for its score and a graded action matched to its risk level.
 
 High-impact freezes require a written legal basis and a supervisor's sign-off, while accounts matching the profile of an unwitting holder are routed to verification before any hold is placed. Every view, proposal, approval, and pre-payment check is written to an immutable audit log.
 
@@ -27,7 +27,7 @@ To use PostgreSQL instead of SQLite, set TRACEGUARD_DATABASE_URL before starting
 
 ## Demo Logins
 
-All four accounts share the password TraceGuard#2026:
+All four accounts share the password Trace X#2026:
 
 | Role | Email | Capabilities |
 | --- | --- | --- |

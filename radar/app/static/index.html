@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Trace X — ring radar</title>
+<link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="mark">X</span>
+    <div>
+      <h1>Trace X</h1>
+      <p>ring radar</p>
+    </div>
+  </div>
+  <div class="top-right">
+    <span class="chip ghost" id="dataset">synthetic bank</span>
+    <div class="roles" role="group" aria-label="Viewing as">
+      <button type="button" data-role="analyst" class="role active">Analyst</button>
+      <button type="button" data-role="supervisor" class="role">Supervisor</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="radar" aria-label="Rings found">
+    <div class="radar-head">
+      <h2>Rings found</h2>
+      <span id="ring-count" class="muted small">—</span>
+    </div>
+    <p class="muted small lead" id="radar-note">Loops of accounts that keep passing money to each other.</p>
+    <div id="ring-list" class="ring-list"></div>
+  </section>
+
+  <section class="dossier" id="dossier" aria-live="polite">
+    <div class="empty">Reading the bank…</div>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>Trace X · every account and transfer here is synthetic</span>
+  <a href="/api/method" id="method-link">method</a>
+</footer>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
