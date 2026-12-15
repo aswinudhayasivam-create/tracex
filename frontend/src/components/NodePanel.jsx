@@ -236,13 +236,14 @@ export default function NodePanel({
             </div>
           </div>
           <p className="mt-2 text-xs leading-relaxed text-[#8ba0bd]">
-            Tier set by the{" "}
+            Tier set by the model score,{" "}
+            <span className="text-[#e6edf7]">{Math.round(Number(node.risk_score) || 0)}</span> against
+            the rules&apos;{" "}
             <span className="text-[#e6edf7]">
-              {Number(node.risk_score) >= Number(node.rule_score ?? 0) ? "model" : "rules"}
+              {node.rule_score !== undefined ? Math.round(Number(node.rule_score)) : "—"}
             </span>
-            : model {Math.round(Number(node.risk_score) || 0)} against rules{" "}
-            {node.rule_score !== undefined ? Math.round(Number(node.rule_score)) : "—"}. Both scores
-            are always shown, and the higher one decides the action.
+            . The two are shown side by side, not averaged: when the rules would act harder than the
+            model, the account is flagged above as a possible false positive for the analyst to review.
           </p>
         </div>
       </div>
