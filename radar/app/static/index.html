@@ -1,52 +1,743 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Trace X — ring radar</title>
-<link rel="stylesheet" href="/static/styles.css" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F6F2E9; --paper2:#FBF8F2; --ink:#14231D; --ink-soft:#41544A;
+    --moss:#1F4B3A; --sage:#8FA79A; --line:rgba(20,35,29,.16); --line-soft:rgba(20,35,29,.09);
+    --terra:#BE4B2B; --gold:#A8812B;
+    --serif:"Instrument Serif",Georgia,"Times New Roman",serif;
+    --sans:"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;
+    --mono:"IBM Plex Mono","SF Mono",Menlo,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:var(--paper); color:var(--ink); font-family:var(--sans);
+    -webkit-font-smoothing:antialiased; display:grid; grid-template-rows:76px minmax(0,1fr) 40px;
+    padding:0 34px; min-height:100vh;
+  }
+  .lab{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft)}
+  .mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+  a{color:inherit}
+
+  /* ---------------------------------------------------------------- header */
+  header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+  .brand{display:flex;align-items:center;gap:14px}
+  .brand h1{font-family:var(--serif);font-size:30px;font-weight:400;letter-spacing:.01em;line-height:1}
+  .brand .rule{width:1px;height:26px;background:var(--line)}
+  .brand .sub{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft)}
+  .headright{display:flex;align-items:center;gap:20px}
+  .status{display:flex;align-items:center;gap:8px}
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--moss);flex:none}
+  .dot.busy{background:var(--gold);animation:pulse 1.4s infinite}
+  @keyframes pulse{50%{opacity:.25}}
+  .roles{display:flex;align-items:center;gap:2px;border-left:1px solid var(--line);padding-left:18px}
+  .roles button{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;padding:5px 12px 7px;color:var(--ink-soft);border-bottom:1.5px solid transparent}
+  .roles button[aria-pressed="true"]{color:var(--ink);border-bottom-color:var(--terra)}
+  .rescan{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;border:1px solid var(--ink);padding:8px 14px;border-radius:2px}
+  .rescan:hover{background:var(--ink);color:var(--paper)}
+  .rescan[disabled]{opacity:.4;cursor:default;background:none;color:var(--ink)}
+
+  /* ------------------------------------------------------------------ main */
+  main{display:grid;grid-template-columns:minmax(0,1fr) 452px;gap:30px;padding:20px 0 0;min-height:0}
+  .left{display:grid;grid-template-rows:minmax(0,1fr) 272px;gap:14px;min-height:0}
+
+  /* ------------------------------------------------------------------ field */
+  .field{border:1px solid var(--line);background:var(--paper2);display:flex;flex-direction:column;min-height:0;
+    background-image:linear-gradient(var(--line-soft) 1px,transparent 1px),linear-gradient(90deg,var(--line-soft) 1px,transparent 1px);
+    background-size:48px 48px;background-position:-1px -1px}
+  .fieldhead{display:flex;justify-content:space-between;align-items:center;padding:9px 16px;border-bottom:1px solid var(--line);background:var(--paper2)}
+  .canvas{position:relative;flex:1;min-height:0}
+  .canvas svg{display:block;width:100%;height:100%}
+  .readkey{position:absolute;right:10px;bottom:8px;max-width:300px;font-family:var(--mono);font-size:9.5px;line-height:1.45;letter-spacing:.02em;color:var(--ink-soft);background:rgba(251,248,242,.9);padding:6px 9px;border:1px solid var(--line-soft)}
+  .legend{display:flex;gap:6px;padding:9px 12px 10px;border-top:1px solid var(--line);background:var(--paper2);flex-wrap:wrap}
+  .chip{display:flex;align-items:center;gap:8px;border:1px solid var(--line-soft);padding:6px 10px;border-radius:2px;font-family:var(--mono);font-size:10.5px;color:var(--ink-soft);letter-spacing:.03em}
+  .chip .sw{width:14px;height:2px;background:var(--sage);flex:none}
+  .chip b{font-weight:500;color:var(--ink)}
+  .chip[aria-pressed="true"]{border-color:var(--ink);color:var(--ink);background:rgba(20,35,29,.04)}
+  .chip[aria-pressed="true"] .sw{background:var(--ink)}
+
+  /* ------------------------------------------------------------------- tape */
+  .tape{border:1px solid var(--line);background:var(--paper2);display:flex;flex-direction:column;min-height:0}
+  .tapehead{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line)}
+  .tapescroll{overflow:auto;min-height:0;flex:1}
+  table{width:100%;border-collapse:separate;border-spacing:0;font-family:var(--mono);font-size:11.5px}
+  thead th{position:sticky;top:0;background:var(--paper2);text-align:left;font-weight:500;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);padding:7px 12px;border-bottom:1px solid var(--line);z-index:2}
+  tbody td{padding:5px 12px;border-bottom:1px solid var(--line-soft);vertical-align:middle}
+  tbody tr{cursor:pointer}
+  tbody tr:hover td{background:rgba(20,35,29,.03)}
+  tbody tr[aria-selected="true"] td{background:rgba(190,75,43,.06)}
+  tbody tr[aria-selected="true"] td:first-child{box-shadow:inset 2px 0 0 var(--terra)}
+  .num{text-align:right;font-variant-numeric:tabular-nums}
+  .who{font-family:var(--sans);font-size:12px;line-height:1.25}
+  .who small{display:block;font-family:var(--mono);font-size:9.5px;color:var(--ink-soft);letter-spacing:.02em;margin-top:2px}
+  .role{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;padding:2px 6px;border:1px solid var(--line);border-radius:2px;color:var(--ink-soft)}
+  .role.entry{color:var(--moss);border-color:rgba(31,75,58,.35)}
+  .role.cashout{color:var(--terra);border-color:rgba(190,75,43,.35)}
+  .call{font-size:10px;letter-spacing:.08em;text-transform:uppercase}
+  .call.hold{color:var(--terra)}
+  .call.escalate{color:var(--gold)}
+  .call.verify{color:var(--ink-soft)}
+  .detailrow td{background:rgba(20,35,29,.025);padding:0 12px 10px}
+  .detailgrid{display:flex;gap:22px;flex-wrap:wrap;font-family:var(--mono);font-size:10px;color:var(--ink-soft);letter-spacing:.02em}
+  .detailgrid b{display:block;font-weight:500;color:var(--ink);font-size:11.5px;margin-top:3px}
+  .empty{padding:26px 16px;font-family:var(--mono);font-size:11px;color:var(--ink-soft)}
+</style>
+
+<style>
+  /* ---------------------------------------------------------------- dossier */
+  .dossier{display:flex;flex-direction:column;min-height:0;overflow:auto;padding-right:2px}
+  .eyebrow{color:var(--terra)}
+  .dossier h2{font-family:var(--serif);font-weight:400;font-size:30px;line-height:1.05;margin:8px 0 9px;letter-spacing:-.005em}
+  .blurb{font-size:12.5px;line-height:1.5;color:var(--ink-soft);max-width:44ch}
+  .path{font-family:var(--mono);font-size:10.5px;color:var(--ink-soft);margin-top:9px;letter-spacing:.02em;word-break:break-word}
+  .path b{font-weight:500;color:var(--ink)}
+  .big{margin-top:11px;border-top:1px solid var(--line);padding-top:10px}
+  .big .v{font-family:var(--serif);font-size:41px;line-height:1;margin-top:6px;letter-spacing:-.01em}
+  .big .v small{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--ink-soft);vertical-align:middle;margin-left:9px}
+  .strip{margin-top:12px}
+  .strip svg{display:block;margin-top:4px}
+  .axis{display:flex;justify-content:space-between;font-family:var(--mono);font-size:9.5px;color:var(--ink-soft);letter-spacing:.08em}
+  .facts{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:12px}
+  .facts div{background:var(--paper);padding:8px 10px 9px}
+  .facts .n{font-family:var(--mono);font-size:14px;margin-top:4px}
+  .sec{margin-top:11px;border-top:1px solid var(--line);padding-top:9px}
+  .sechead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:7px}
+  .checks{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}
+  .check{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px dotted var(--line-soft);align-items:baseline}
+  .check .t{font-size:11px;color:var(--ink);line-height:1.3}
+  .check .d{display:none}
+  .missline{grid-column:1/-1;display:flex;gap:12px;justify-content:space-between;margin-top:6px;padding-top:5px;border-top:1px dotted var(--line-soft);font-family:var(--mono);font-size:9.5px;color:var(--sage);letter-spacing:.01em;line-height:1.4}
+  .missline span:first-child{text-transform:uppercase;letter-spacing:.12em}
+  .check .p{font-family:var(--mono);font-size:11px;color:var(--moss)}
+  .check.miss .t,.check.miss .p{color:var(--sage)}
+  .check.miss .d{color:var(--sage)}
+  .takedown{margin-top:12px;border:1px solid var(--line);background:var(--paper2);padding:11px 12px}
+  .takedown h3{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);font-weight:500}
+  .takedown p{font-size:11.5px;line-height:1.5;color:var(--ink-soft);margin-top:6px}
+  .planlist{list-style:none;margin-top:8px;font-family:var(--mono);font-size:10.5px;color:var(--ink-soft)}
+  .planlist li{display:flex;justify-content:space-between;gap:10px;padding:2px 0}
+  .planlist b{font-weight:500;color:var(--ink)}
+  .actions{display:flex;gap:8px;margin-top:10px;align-items:center}
+  .btn{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;padding:7px 11px;border-radius:2px;border:1px solid var(--ink)}
+  .btn.primary{background:var(--terra);border-color:var(--terra);color:#FBF8F2}
+  .btn.ghost{border-color:var(--line);color:var(--ink-soft)}
+  .btn.danger{border-color:var(--terra);color:var(--terra)}
+  .btn:hover{opacity:.85}
+  .banner{font-family:var(--mono);font-size:10px;line-height:1.45;padding:7px 9px;margin-top:9px;border-left:2px solid var(--line);background:rgba(20,35,29,.03);color:var(--ink-soft)}
+  .banner.ok{border-color:var(--moss);color:var(--moss)}
+  .banner.bad{border-color:var(--terra);color:var(--terra)}
+  .banner.info{border-color:var(--gold);color:var(--gold)}
+  form.planform{display:grid;grid-template-columns:1fr 1fr;gap:7px 12px;margin-top:9px}
+  form.planform .field{display:flex;flex-direction:column;gap:3px}
+  form.planform .actions{grid-column:1/-1}
+  form.planform label{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
+  form.planform input,form.planform textarea{font-family:var(--mono);font-size:11px;color:var(--ink);background:var(--paper);border:1px solid var(--line);padding:7px 8px;border-radius:2px;width:100%;resize:vertical}
+  form.planform input:focus,form.planform textarea:focus{outline:1px solid var(--ink);outline-offset:-1px}
+  .actline{display:flex;gap:10px;margin-top:11px;padding-top:9px;border-top:1px solid var(--line);font-family:var(--mono);font-size:9.5px;color:var(--ink-soft);letter-spacing:.02em;line-height:1.4}
+  .activity li{display:flex;gap:8px;justify-content:space-between}
+  .activity .who2{color:var(--ink)}
+
+  /* ----------------------------------------------------------------- footer */
+  footer{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);margin-top:10px}
+  footer .lab{font-size:9.5px}
+  footer a{text-decoration:none;border-bottom:1px solid var(--line)}
+
+  /* ------------------------------------------------------------ radar styles */
+  .ringhit{cursor:pointer}
+  .ringhit:hover .loop-path{stroke-width:2.6}
+  .loop-path{transition:stroke-width .15s ease,opacity .15s ease}
+  .node{cursor:pointer}
+  .node:hover circle.halo{stroke-width:2.4}
+  .nodelab{font-family:var(--mono);font-size:11px;fill:var(--ink-soft);letter-spacing:.02em;paint-order:stroke;stroke:var(--paper2);stroke-width:3px;stroke-linejoin:round}
+  .nodelab.hot{fill:var(--terra)}
+  .idlab{font-family:var(--mono);font-size:10px;font-weight:500;fill:var(--paper2);pointer-events:none}
+  .amlab{font-family:var(--mono);font-size:10px;fill:var(--ink-soft);letter-spacing:.01em;paint-order:stroke;stroke:var(--paper2);stroke-width:3.2px;stroke-linejoin:round}
+  .ringtag{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;fill:var(--ink-soft)}
+  .hoplab{font-family:var(--mono);font-size:9px;fill:var(--ink-soft);opacity:.6;letter-spacing:.1em}
+
+  @media (max-width:1120px){
+    main{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto}
+    body{height:auto;grid-template-rows:76px auto 40px}
+    .left{grid-template-rows:520px 258px}
+    .dossier{overflow:visible}
+  }
+
+  .legend{display:flex;flex-direction:column;gap:6px;padding:8px 12px 9px}
+  .legend .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .readkey{position:static;max-width:none;background:none;border:0;padding:0;font-family:var(--mono);font-size:9.5px;line-height:1.4;letter-spacing:.02em;color:var(--ink-soft);opacity:.85}
+</style>
 </head>
 <body>
-<header class="top">
-  <div class="brand">
-    <span class="mark">X</span>
-    <div>
+  <header>
+    <div class="brand">
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+        <circle cx="15" cy="15" r="13" fill="none" stroke="#14231D" stroke-width="1"/>
+        <circle cx="15" cy="15" r="8" fill="none" stroke="#14231D" stroke-width=".7" opacity=".5"/>
+        <circle cx="15" cy="15" r="3.2" fill="none" stroke="#14231D" stroke-width=".7" opacity=".5"/>
+        <path d="M15 15 L26 8" stroke="#BE4B2B" stroke-width="1.4"/>
+        <circle cx="21.5" cy="10.4" r="1.9" fill="#BE4B2B"/>
+      </svg>
       <h1>Trace X</h1>
-      <p>ring radar</p>
+      <span class="rule"></span>
+      <span class="sub">Ring radar &middot; synthetic bank</span>
     </div>
-  </div>
-  <div class="top-right">
-    <span class="chip ghost" id="dataset">synthetic bank</span>
-    <div class="roles" role="group" aria-label="Viewing as">
-      <button type="button" data-role="analyst" class="role active">Analyst</button>
-      <button type="button" data-role="supervisor" class="role">Supervisor</button>
+    <div class="headright">
+      <div class="status"><span class="dot" id="scanDot"></span><span class="lab" id="scanStatus">Reading the bank</span></div>
+      <div class="roles" role="group" aria-label="Role">
+        <button type="button" data-role="analyst" aria-pressed="true">Analyst</button>
+        <button type="button" data-role="supervisor" aria-pressed="false">Supervisor</button>
+      </div>
+      <button class="rescan" type="button" id="rescan">Re-scan</button>
     </div>
-  </div>
-</header>
+  </header>
 
-<main class="wrap">
-  <section class="radar" aria-label="Rings found">
-    <div class="radar-head">
-      <h2>Rings found</h2>
-      <span id="ring-count" class="muted small">—</span>
+  <main>
+    <div class="left">
+      <section class="field" aria-label="Bank graph">
+        <div class="fieldhead">
+          <span class="lab" id="fieldHead">Bank graph &middot; reading</span>
+          <span class="lab">Ring depth 1&ndash;4 hops</span>
+        </div>
+        <div class="canvas" id="canvas"></div>
+        <div class="legend"><div class="chips" id="legend"></div>
+          <p class="readkey">Each dot is an account, each line a transfer. Rings sit at 1&ndash;4 hops from the bank centre; a loop is money that returns to where it started.</p>
+        </div>
+      </section>
+
+      <section class="tape" aria-label="Account tape">
+        <div class="tapehead">
+          <span class="lab" id="tapeHead">Accounts in the ring</span>
+          <span class="lab" id="tapeMeta"></span>
+        </div>
+        <div class="tapescroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Account</th><th>Holder</th><th>Role</th>
+                <th class="num">Ring in</th><th class="num">Ring out</th><th>Call</th>
+              </tr>
+            </thead>
+            <tbody id="tapeBody"></tbody>
+          </table>
+        </div>
+      </section>
     </div>
-    <p class="muted small lead" id="radar-note">Loops of accounts that keep passing money to each other.</p>
-    <div id="ring-list" class="ring-list"></div>
-  </section>
 
-  <section class="dossier" id="dossier" aria-live="polite">
-    <div class="empty">Reading the bank…</div>
-  </section>
-</main>
+    <aside class="dossier" id="dossier" aria-label="Ring dossier"></aside>
+  </main>
 
-<footer class="foot">
-  <span>Trace X · every account and transfer here is synthetic</span>
-  <span class="foot-links">
-    <a href="https://traceguard-pxmv.onrender.com/">the trail demo &rarr;</a>
-    <a href="/api/method" id="method-link">method</a>
-  </span>
-</footer>
+  <footer>
+    <span class="lab">Synthetic data &middot; no real bank, UPI or customer records</span>
+    <span class="lab">Trace X &middot; ring radar &nbsp;&middot;&nbsp; <a href="https://traceguard-pxmv.onrender.com">the trail demo &rarr;</a></span>
+  </footer>
 
-<script src="/static/app.js"></script>
+<script>
+const NS = "http://www.w3.org/2000/svg";
+const state = { role:"analyst", rings:[], asOf:null, selected:null, detail:null, audit:[], account:null, busy:false, error:null };
+
+const money = (n) => "\u20B9" + Math.round(Number(n)||0).toLocaleString("en-IN");
+const shortMoney = (n) => {
+  const v = Math.round(Number(n)||0);
+  if (v >= 10000000) return "\u20B9" + (v/10000000).toFixed(2) + " cr";
+  if (v >= 100000) return "\u20B9" + (v/100000).toFixed(1) + " lakh";
+  return money(v);
+};
+const compactMoney = (n) => shortMoney(n).replace(" lakh","L").replace(" cr","cr");
+const when = (iso, withTime=true) => {
+  if (!iso) return "\u2014";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  const o = { timeZone:"Asia/Kolkata", day:"2-digit", month:"short" };
+  if (withTime) { o.hour="2-digit"; o.minute="2-digit"; o.hour12=false; }
+  return d.toLocaleString("en-IN", o);
+};
+const clock = (iso) => {
+  const d = new Date(iso);
+  return d.toLocaleTimeString("en-IN",{ timeZone:"Asia/Kolkata", hour:"2-digit", minute:"2-digit", hour12:false });
+};
+const svgEl = (tag, attrs) => {
+  const n = document.createElementNS(NS, tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  return n;
+};
+async function api(path, options) {
+  const res = await fetch(path, { headers:{ "Content-Type":"application/json" }, ...options });
+  const text = await res.text();
+  const data = text ? JSON.parse(text) : null;
+  if (!res.ok) throw new Error((data && data.detail) || ("Request failed (" + res.status + ")"));
+  return data;
+}
+
+/* --------------------------------------------------------------- geometry */
+function seeded(seed) {
+  let s = seed;
+  return () => { s = (s * 1664525 + 1013904223) % 4294967296; return s / 4294967296; };
+}
+const VIEW = { w: 780, h: 400 };
+const C = { x: 390, y: 196 };
+
+function ringPoints(cx, cy, n, R, phase, jitter, seed) {
+  const rnd = seeded(seed);
+  const pts = [];
+  for (let i = 0; i < n; i++) {
+    const a = (-90 + phase + (360 / n) * i) * Math.PI / 180;
+    const r = R + (rnd() - 0.5) * jitter;
+    pts.push({ x: cx + r * Math.cos(a), y: cy + r * Math.sin(a), a });
+  }
+  return pts;
+}
+
+/* ------------------------------------------------------------------ radar */
+function drawRadar() {
+  const canvas = document.getElementById("canvas");
+  const old = canvas.querySelector("svg");
+  if (old) old.remove();
+  const svg = svgEl("svg", { viewBox: `0 0 ${VIEW.w} ${VIEW.h}`, preserveAspectRatio:"xMidYMid meet", role:"img" });
+  svg.setAttribute("aria-label", "Bank graph: loops of accounts that pass money in a circle");
+
+  const defs = svgEl("defs", {});
+  defs.innerHTML = '<radialGradient id="glow" cx="50%" cy="50%" r="50%">' +
+    '<stop offset="0%" stop-color="#BE4B2B" stop-opacity=".07"/>' +
+    '<stop offset="100%" stop-color="#BE4B2B" stop-opacity="0"/></radialGradient>';
+  svg.append(defs);
+
+  svg.append(svgEl("circle", { cx:C.x, cy:C.y, r:214, fill:"url(#glow)" }));
+
+  // depth rings
+  [58,108,158,200].forEach((r, i) => {
+    svg.append(svgEl("circle", { cx:C.x, cy:C.y, r, fill:"none", stroke:"rgba(20,35,29,.14)",
+      "stroke-width":1, "stroke-dasharray":"2 6" }));
+    const t = svgEl("text", { x:C.x - r + 3, y:C.y - 5, class:"hoplab" });
+    t.textContent = String(i + 1);
+    svg.append(t);
+  });
+  // tick ring
+  for (let d = 0; d < 360; d += 10) {
+    const a = (d - 90) * Math.PI / 180;
+    const long = d % 90 === 0;
+    svg.append(svgEl("line", {
+      x1:C.x + 202*Math.cos(a), y1:C.y + 202*Math.sin(a),
+      x2:C.x + (long?210:206)*Math.cos(a), y2:C.y + (long?210:206)*Math.sin(a),
+      stroke:"var(--ink)", "stroke-width":long?1:.5, opacity:.32 }));
+  }
+  // sweep
+  const sa = (-90 + 26) * Math.PI/180, sb = (-90 + 62) * Math.PI/180;
+  svg.append(svgEl("path", { d:`M ${C.x} ${C.y} L ${C.x+200*Math.cos(sa)} ${C.y+200*Math.sin(sa)} ` +
+    `A 200 200 0 0 1 ${C.x+200*Math.cos(sb)} ${C.y+200*Math.sin(sb)} Z`, fill:"var(--terra)", opacity:.05 }));
+
+  // scattered accounts
+  const rnd = seeded(7);
+  for (let i = 0; i < 170; i++) {
+    const a = rnd() * Math.PI * 2, r = 26 + rnd() * 176;
+    const x = C.x + r * Math.cos(a), y = C.y + r * Math.sin(a);
+    svg.append(svgEl("circle", { cx:x.toFixed(1), cy:y.toFixed(1), r:(0.9 + rnd()*0.9).toFixed(1),
+      fill:"var(--ink)", opacity:(0.10 + rnd()*0.12).toFixed(2) }));
+  }
+
+  const rings = state.rings;
+  const sel = state.detail ? state.detail.summary.ring_id : (rings[0] && rings[0].ring_id);
+
+  // satellites for the unselected rings
+  const satSpots = [{ x:118, y:298, R:42 }, { x:662, y:104, R:42 }];
+  let si = 0;
+  rings.filter(r => r.ring_id !== sel).forEach((ring) => {
+    const spot = satSpots[si++ % satSpots.length];
+    const pts = ringPoints(spot.x, spot.y, Math.max(3, Math.min(ring.member_count, 9)), spot.R, si*20, 5, ring.member_count + 3);
+    const g = svgEl("g", { class:"ringhit", tabindex:"0", role:"button" });
+    g.setAttribute("aria-label", ring.ring_id + ", " + ring.member_count + " accounts, " + ring.tier_label);
+    let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+    for (let i = 1; i < pts.length; i++) d += ` L ${pts[i].x.toFixed(1)} ${pts[i].y.toFixed(1)}`;
+    d += " Z";
+    g.append(svgEl("path", { d, fill:"none", stroke:"var(--sage)", "stroke-width":1.4, class:"loop-path" }));
+    pts.forEach(p => g.append(svgEl("circle", { cx:p.x.toFixed(1), cy:p.y.toFixed(1), r:2.6, fill:"var(--sage)" })));
+    const tag = svgEl("text", { x:spot.x, y:spot.y + spot.R + 20, "text-anchor":"middle", class:"ringtag" });
+    tag.textContent = ring.ring_id + " \u00B7 " + ring.member_count;
+    g.append(tag);
+    g.addEventListener("click", () => selectRing(ring.ring_id));
+    g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectRing(ring.ring_id); } });
+    svg.append(g);
+  });
+
+  // the selected ring, large
+  if (state.detail) {
+    const det = state.detail;
+    const n = det.members.length;
+    const R = n <= 4 ? 150 : n <= 6 ? 160 : 162;
+    const pts = ringPoints(C.x, C.y, n, R, 24, 12, n + 11);
+    const g = svgEl("g", { class:"ringhit" });
+    const d = "M " + pts[0].x.toFixed(1) + " " + pts[0].y.toFixed(1) +
+      pts.slice(1).map(p => " L " + p.x.toFixed(1) + " " + p.y.toFixed(1)).join("") + " Z";
+    g.append(svgEl("path", { d, fill:"none", stroke:"var(--terra)", "stroke-width":7, opacity:.07 }));
+    g.append(svgEl("path", { d, fill:"none", stroke:"var(--ink)", "stroke-width":1.9, class:"loop-path" }));
+
+    // arrows and amounts
+    det.hops.forEach((hop, i) => {
+      const p = pts[i], q = pts[(i + 1) % n];
+      const dx = q.x - p.x, dy = q.y - p.y, len = Math.hypot(dx, dy) || 1;
+      const ux = dx/len, uy = dy/len;
+      const sx = p.x + ux*24, sy = p.y + uy*24, tx = q.x - ux*24, ty = q.y - uy*24;
+      const ax = sx + (tx - sx)*0.62, ay = sy + (ty - sy)*0.62;
+      const ang = Math.atan2(dy, dx) * 180/Math.PI;
+      g.append(svgEl("path", { d:`M -4 -3.4 L 4 0 L -4 3.4 Z`, fill:"var(--ink)", opacity:.55,
+        transform:`translate(${ax.toFixed(1)},${ay.toFixed(1)}) rotate(${ang.toFixed(1)})` }));
+      const mx = (p.x + q.x)/2, my = (p.y + q.y)/2;
+      const outx = mx - C.x, outy = my - C.y, ol = Math.hypot(outx, outy) || 1;
+      if (n <= 6) {
+        const lab = svgEl("text", { x:(mx + outx/ol*16).toFixed(1), y:(my + outy/ol*16 + 3).toFixed(1),
+          "text-anchor":"middle", class:"amlab" });
+        lab.textContent = compactMoney(hop.amount);
+        g.append(lab);
+      }
+    });
+
+    det.members.forEach((m, i) => {
+      const p = pts[i];
+      const isHot = m.action === "hold" || m.needs_approval;
+      const col = m.role === "cash-out" ? "var(--terra)" : m.role === "entry" ? "var(--moss)" : "var(--ink)";
+      const node = svgEl("g", { class:"node", tabindex:"0", role:"button" });
+      node.setAttribute("aria-label", m.account_id + ", " + m.holder + ", " + m.action_label);
+      node.append(svgEl("circle", { cx:p.x, cy:p.y, r:19, fill:col, "fill-opacity":.10, stroke:col, "stroke-width":1.6, class:"halo" }));
+      if (state.account === m.account_id) {
+        node.append(svgEl("circle", { cx:p.x, cy:p.y, r:24, fill:"none", stroke:"var(--terra)", "stroke-width":1.2, "stroke-dasharray":"3 3" }));
+      }
+      const id = svgEl("text", { x:p.x, y:p.y + 3.4, "text-anchor":"middle", class:"idlab" });
+      id.textContent = m.account_id.replace("AX-", "");
+      id.setAttribute("fill", col);
+      node.append(id);
+
+      const nx = p.x + (p.x - C.x) / R * 30, ny = p.y + (p.y - C.y) / R * 30;
+      const name = svgEl("text", {
+        x:nx.toFixed(1), y:ny.toFixed(1), "text-anchor": (nx > C.x + 20) ? "start" : (nx < C.x - 20) ? "end" : "middle",
+        class: "nodelab" + (isHot ? " hot" : "") });
+      name.textContent = (m.holder || "").split(" ")[0];
+      node.append(name);
+
+      node.addEventListener("click", (e) => { e.stopPropagation(); selectAccount(m.account_id); });
+      node.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); selectAccount(m.account_id); } });
+      g.append(node);
+    });
+    svg.append(g);
+  }
+  canvas.prepend(svg);
+}
+
+/* ---------------------------------------------------------------- legend */
+function renderLegend() {
+  const box = document.getElementById("legend");
+  box.innerHTML = "";
+  state.rings.forEach((r) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip";
+    b.setAttribute("aria-pressed", String(r.ring_id === state.selected));
+    b.innerHTML = '<span class="sw"></span><b>' + r.ring_id + '</b>' +
+      '<span>' + r.member_count + ' accounts</span><span>\u00B7</span>' +
+      '<span>' + compactMoney(r.moved_per_pass) + '</span>';
+    b.addEventListener("click", () => selectRing(r.ring_id));
+    box.append(b);
+  });
+}
+
+/* ------------------------------------------------------------------ tape */
+function renderTape() {
+  const body = document.getElementById("tapeBody");
+  const head = document.getElementById("tapeHead");
+  const meta = document.getElementById("tapeMeta");
+  body.innerHTML = "";
+  if (!state.detail) { head.textContent = "Accounts in the ring"; meta.textContent = ""; return; }
+  const d = state.detail;
+  head.textContent = "Accounts in " + d.summary.ring_id;
+  meta.textContent = d.members.length + " accounts \u00B7 " + when(d.summary.first_seen) + " \u2192 " + clock(d.summary.last_seen);
+  d.members.forEach((m) => {
+    const tr = document.createElement("tr");
+    tr.setAttribute("aria-selected", String(state.account === m.account_id));
+    tr.innerHTML =
+      '<td class="mono">' + m.account_id + '</td>' +
+      '<td class="who">' + m.holder + '<small>' + m.bank + ' \u00B7 ' + m.city + ' \u00B7 ' + m.age_days + ' days old</small></td>' +
+      '<td><span class="role ' + (m.role === "cash-out" ? "cashout" : m.role) + '">' + m.role + '</span></td>' +
+      '<td class="num">' + money(m.ring_in) + '</td>' +
+      '<td class="num">' + money(m.ring_out) + '</td>' +
+      '<td class="call ' + m.action + '">' + m.action_label + '</td>';
+    tr.addEventListener("click", () => selectAccount(state.account === m.account_id ? null : m.account_id));
+    body.append(tr);
+
+    if (state.account === m.account_id) {
+      const dr = document.createElement("tr");
+      dr.className = "detailrow";
+      dr.innerHTML = '<td colspan="6"><div class="detailgrid">' +
+        '<div>From outside the ring<b>' + money(m.outside_in) + '</b></div>' +
+        '<div>Sent outside the ring<b>' + money(m.outside_out) + '</b></div>' +
+        '<div>Account age<b>' + m.age_days + ' days</b></div>' +
+        '<div>Needs approval<b>' + (m.needs_approval ? "Yes \u00B7 supervisor" : "No") + '</b></div>' +
+        '<div>Proposed action<b>' + m.action_label + '</b></div>' +
+        '</div></td>';
+      body.append(dr);
+    }
+  });
+}
+
+/* --------------------------------------------------------------- dossier */
+function hopStrip(d) {
+  const t0 = new Date(d.summary.first_seen).getTime();
+  const t1 = new Date(d.summary.last_seen).getTime();
+  const span = Math.max(t1 - t0, 60000);
+  const w = 400, h = 34, y = 17;
+  let s = '<svg viewBox="0 0 ' + w + ' ' + h + '" width="100%" height="' + h + '" aria-hidden="true">';
+  s += '<line x1="0" y1="' + y + '" x2="' + w + '" y2="' + y + '" stroke="rgba(20,35,29,.16)" stroke-width="1"/>';
+  d.hops.forEach((hop) => {
+    const t = new Date(hop.ts).getTime();
+    const x = 5 + (w - 10) * (t - t0) / span;
+    const tall = 9 + 8 * (hop.amount / Math.max(...d.hops.map(h2 => h2.amount)));
+    s += '<line x1="' + x.toFixed(1) + '" y1="' + (y - tall) + '" x2="' + x.toFixed(1) + '" y2="' + (y + tall) +
+      '" stroke="var(--moss)" stroke-width="1.5" opacity=".85"/>';
+    s += '<circle cx="' + x.toFixed(1) + '" cy="' + y + '" r="1.6" fill="var(--moss)"/>';
+  });
+  s += '</svg>';
+  return s;
+}
+
+function renderDossier() {
+  const box = document.getElementById("dossier");
+  if (state.error) {
+    box.innerHTML = '<div class="lab eyebrow">Ring radar</div><h2>The bank could not be read</h2>' +
+      '<p class="blurb">' + state.error + '</p><div class="banner bad">Try Re-scan. If it keeps failing, the demo service is asleep.</div>';
+    return;
+  }
+  if (!state.detail) {
+    box.innerHTML = '<div class="lab eyebrow">Reading</div><h2>Reading the bank</h2>' +
+      '<p class="blurb">Scanning every transfer in the window for accounts that pass money in a circle.</p>' +
+      '<div class="banner info">This takes a moment on a free instance.</div>';
+    return;
+  }
+  const d = state.detail, s = d.summary;
+  const n = d.members.length;
+  const words = ["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen"];
+  const share = d.checks.fired.find(c => c.key === "pass_through");
+  const young = d.checks.fired.find(c => c.key === "young_accounts");
+  const windowMin = Math.max(1, Math.round((new Date(s.last_seen) - new Date(s.first_seen)) / 60000));
+  const windowTxt = windowMin >= 60 ? Math.floor(windowMin/60) + "h " + (windowMin%60) + "m" : windowMin + " min";
+  const cashOuts = d.members.filter(m => m.role === "cash-out").length;
+  const holds = d.members.filter(m => m.needs_approval).length;
+
+  const path = d.hops.map(h => h.source.replace("AX-","")).join(" \u2192 ") + " \u2192 " + d.hops[0].source.replace("AX-","");
+
+  let html = '';
+  html += '<div class="lab eyebrow">' + s.ring_id + ' \u00B7 ' + s.tier_label + '</div>';
+  html += '<h2>A circle of ' + (words[n] || n) + ' accounts</h2>';
+  html += '<p class="blurb">' + (words[n] || n).replace(/^./, c => c.toUpperCase()) +
+    ' accounts passed ' + shortMoney(s.moved_per_pass) + ' around the circle ' + (s.repeats === 2 ? 'twice' : s.repeats + ' times') + ' in ' + windowTxt + (share ? ', forwarding ' + share.detail.replace("average forwarded share ","") + ' of what they received' : '') +
+    '. ' + (cashOuts ? (cashOuts === 1 ? "One account cashes out" : (words[cashOuts] ? words[cashOuts].replace(/^./, c => c.toUpperCase()) : cashOuts) + " accounts cash out") + ' to accounts outside the ring.' : 'Nothing leaves the ring.') +
+    '</p>';
+  html += '<div class="big"><span class="lab">Moved around the circle</span><div class="v">' + money(d.total_moved) +
+    '<small>' + s.repeats + ' passes</small></div></div>';
+  html += '<div class="facts">' +
+    '<div><span class="lab">Accounts</span><div class="n">' + n + '</div></div>' +
+    '<div><span class="lab">Passes</span><div class="n">' + s.repeats + '</div></div>' +
+    '<div><span class="lab">Per pass</span><div class="n">' + compactMoney(s.moved_per_pass) + '</div></div>' +
+    '<div><span class="lab">Window</span><div class="n">' + windowTxt + '</div></div>' +
+    '</div>';
+
+  html += '<div class="sec"><div class="sechead"><span class="lab">Why this ring scores</span><span class="lab">' +
+    Math.round(s.score) + ' of ' + d.max_possible + '</span></div><div class="checks">';
+  d.checks.fired.forEach(c => {
+    html += '<div class="check" title="' + c.detail + '"><span class="t">' + c.label + '</span><span class="p">+' + c.points + '</span></div>';
+  });
+  if (d.checks.missed.length) {
+    html += '<div class="missline"><span>Missed</span><span>' +
+      d.checks.missed.map(c => (c.label.length > 24 ? c.key.replace(/_/g,' ') : c.label) + ' +' + c.points).join(' \u00B7 ') + '</span></div>';
+  }
+  html += '</div></div>';
+
+  html += '<div class="sec"><div id="takedown"></div></div>';
+  html += '<div class="actline"><span class="lab">Activity</span><span>' +
+    (state.audit.length
+      ? state.audit.slice(0,2).map(a => a.actor + ' ' + a.action + ' \u00B7 ' + a.ring_id + ' \u00B7 ' + clock(a.ts)).join('  /  ')
+      : 'Nothing recorded in this session yet.') + '</span></div>';
+
+  box.innerHTML = html;
+  renderTakedown(d, holds);
+}
+
+function renderTakedown(d, holds) {
+  const box = document.getElementById("takedown");
+  if (!box) return;
+  const s = d.summary;
+  const verifies = d.members.filter(m => m.action === "verify").length;
+  const escalates = d.members.filter(m => m.action === "escalate").length;
+  const t = d.takedown;
+  let html = '<h3>Takedown plan</h3>';
+
+  if (!t) {
+    html += '<p>Freeze ' + holds + ' cash-out ' + (holds === 1 ? "account" : "accounts") + ', escalate ' + escalates +
+      ', verify ' + verifies + '. A hold needs a legal basis and a supervisor\u2019s signature.</p>' +
+      '<div class="actions"><button class="btn primary" id="buildPlan" type="button">Build the plan</button></div>';
+  } else {
+    html += '<ul class="planlist">' +
+      '<li><span>Accounts in the plan</span><b>' + t.accounts + '</b></li>' +
+      '<li><span>Holds requested</span><b>' + t.holds + '</b></li>' +
+      '<li><span>Legal basis</span><b>' + t.legal_basis + '</b></li>' +
+      '<li><span>Proposed by</span><b>' + t.requested_by + '</b></li></ul>';
+    if (t.status === "pending_approval") {
+      html += '<div class="banner info">Waiting for a supervisor\u2019s signature. Proposed by ' + t.requested_by + '.</div>';
+      if (state.role === "supervisor") {
+        html += '<div class="actions"><button class="btn primary" id="approvePlan" type="button">Sign off the plan</button>' +
+          '<button class="btn danger" id="rejectPlan" type="button">Reject</button></div>';
+      } else {
+        html += '<p>Switch to Supervisor in the header to sign this off. The proposer cannot sign their own plan.</p>';
+      }
+    } else if (t.status === "approved") {
+      html += '<div class="banner ok">Signed off by ' + t.decided_by + ' at ' + when(t.decided_at) + '. The holds can be executed.</div>';
+    } else {
+      html += '<div class="banner bad">Rejected by ' + t.decided_by + ' at ' + when(t.decided_at) + '.</div>';
+    }
+  }
+  box.innerHTML = html;
+  const build = document.getElementById("buildPlan");
+  if (build) build.addEventListener("click", () => openPlanForm(box, s.ring_id));
+  const ok = document.getElementById("approvePlan");
+  if (ok) ok.addEventListener("click", () => decide(s.ring_id, "approve", box));
+  const no = document.getElementById("rejectPlan");
+  if (no) no.addEventListener("click", () => decide(s.ring_id, "reject", box));
+}
+
+function openPlanForm(container, ringId) {
+  if (container.querySelector("form.planform")) return;
+  const trigger = container.querySelector("#buildPlan");
+  if (trigger) trigger.style.display = "none";
+  const form = document.createElement("form");
+  form.className = "planform";
+  form.innerHTML =
+    '<div class="field"><label for="basis">Legal basis</label>' +
+    '<input id="basis" required maxlength="300" placeholder="CrPC Sec 102 / NCRP 2026-8841"></div>' +
+    '<div class="field"><label for="note">Note for the supervisor</label>' +
+    '<input id="note" maxlength="500" placeholder="Optional context"></div>' +
+    '<div class="actions"><button class="btn primary" type="submit">Send for sign-off</button>' +
+    '<button class="btn ghost" type="button" id="cancelPlan">Cancel</button></div>';
+  container.append(form);
+  container.scrollIntoView({ block: "nearest" });
+  form.querySelector("#basis").focus({ preventScroll: true });
+  form.querySelector("#cancelPlan").addEventListener("click", () => {
+    form.remove();
+    const t2 = container.querySelector("#buildPlan");
+    if (t2) t2.style.display = "";
+  });
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const btn = form.querySelector('button[type="submit"]');
+    btn.disabled = true;
+    try {
+      await api("/api/rings/" + ringId + "/takedown", { method:"POST",
+        body: JSON.stringify({ legal_basis: form.querySelector("#basis").value.trim(),
+          note: form.querySelector("#note").value.trim(), actor: state.role }) });
+      await refresh();
+    } catch (err) {
+      btn.disabled = false;
+      const b = document.createElement("div");
+      b.className = "banner bad";
+      b.textContent = err.message;
+      form.append(b);
+    }
+  });
+}
+
+async function decide(ringId, action, container) {
+  try {
+    await api("/api/rings/" + ringId + "/" + action, { method:"POST", body: JSON.stringify({ actor: state.role, note: "" }) });
+    await refresh();
+  } catch (err) {
+    const b = document.createElement("div");
+    b.className = "banner bad";
+    b.textContent = err.message;
+    container.append(b);
+  }
+}
+
+/* ----------------------------------------------------------------- state */
+function setStatus(text, busy) {
+  document.getElementById("scanStatus").textContent = text;
+  document.getElementById("scanDot").className = "dot" + (busy ? " busy" : "");
+}
+
+function renderAll() {
+  renderLegend();
+  drawRadar();
+  renderTape();
+  renderDossier();
+  const head = document.getElementById("fieldHead");
+  if (state.rings.length) {
+    head.textContent = "Bank graph \u00B7 " + state.rings.length + " loops \u00B7 scanned " + when(state.asOf, false);
+  }
+}
+
+async function selectRing(id) {
+  state.selected = id;
+  state.account = null;
+  try {
+    const [detail, audit] = await Promise.all([ api("/api/rings/" + id), api("/api/audit") ]);
+    state.detail = detail;
+    state.audit = audit.entries;
+  } catch (err) { state.error = err.message; }
+  renderAll();
+}
+
+function selectAccount(id) {
+  state.account = id;
+  drawRadar();
+  renderTape();
+  if (id) {
+    const row = document.querySelector('#tapeBody tr[aria-selected="true"]');
+    if (row) row.scrollIntoView({ block:"nearest", behavior:"smooth" });
+    const dr = document.querySelector('.detailrow');
+    if (dr) dr.scrollIntoView({ block:"nearest", behavior:"smooth" });
+  }
+}
+
+async function refresh() {
+  setStatus("Reading the bank", true);
+  state.error = null;
+  try {
+    const data = await api("/api/rings");
+    state.rings = data.rings || [];
+    state.asOf = data.as_of;
+    if (!state.selected || !state.rings.some(r => r.ring_id === state.selected)) {
+      state.selected = state.rings[0] ? state.rings[0].ring_id : null;
+    }
+    const audit = await api("/api/audit");
+    state.audit = audit.entries || [];
+    if (state.selected) state.detail = await api("/api/rings/" + state.selected);
+    setStatus("Scan complete \u00B7 " + when(state.asOf), false);
+  } catch (err) {
+    state.error = err.message;
+    setStatus("Scan failed", false);
+  }
+  renderAll();
+}
+
+document.querySelectorAll(".roles button").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".roles button").forEach(b => b.setAttribute("aria-pressed","false"));
+    btn.setAttribute("aria-pressed","true");
+    state.role = btn.dataset.role;
+    if (state.detail) renderDossier();
+  });
+});
+document.getElementById("rescan").addEventListener("click", async (e) => {
+  e.currentTarget.disabled = true;
+  await refresh();
+  e.currentTarget.disabled = false;
+});
+
+renderAll();
+refresh();
+</script>
 </body>
 </html>
