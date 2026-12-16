@@ -174,6 +174,75 @@
   .legend{display:flex;flex-direction:column;gap:6px;padding:8px 12px 9px}
   .legend .chips{display:flex;gap:6px;flex-wrap:wrap}
   .readkey{position:static;max-width:none;background:none;border:0;padding:0;font-family:var(--mono);font-size:9.5px;line-height:1.4;letter-spacing:.02em;color:var(--ink-soft);opacity:.85}
+  /* ---------------------------------------------------------- narrow screens */
+  @media (max-width:760px){
+    body{padding:0 16px;grid-template-rows:auto auto auto;height:auto;align-content:start}
+    main{padding:14px 0 0;gap:18px}
+    .left{grid-template-rows:auto auto;gap:16px}
+
+    /* header reflows into three stacked rows instead of compressing */
+    header{display:grid;grid-template-columns:1fr auto;row-gap:10px;align-items:center;padding:12px 0 11px}
+    .brand{grid-column:1/-1;grid-row:1;gap:10px;flex-wrap:nowrap;min-width:0}
+    .brand h1{font-size:26px;white-space:nowrap}
+    .brand .rule{height:20px}
+    .brand .sub{font-size:9px;letter-spacing:.1em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+    .headright{display:contents}
+    .status{grid-column:1;grid-row:2;gap:6px;min-width:0}
+    .status .lab{font-size:9px;letter-spacing:.08em;white-space:nowrap}
+    .rescan{grid-column:2;grid-row:2;justify-self:end;font-size:9.5px;letter-spacing:.1em;padding:7px 10px;white-space:nowrap}
+    .roles{grid-column:1/-1;grid-row:3;border-left:0;padding-left:0;border-top:1px solid var(--line-soft);padding-top:7px;width:100%}
+    .roles button{flex:1;text-align:center;padding:6px 0 7px;font-size:10px}
+
+    /* radar scales to the phone width on its own viewBox */
+    .field{background-size:34px 34px}
+    .fieldhead{padding:8px 12px;gap:8px;flex-wrap:wrap}
+    .fieldhead .lab{font-size:9px;letter-spacing:.1em}
+    .canvas{min-height:0}
+    .canvas svg{width:100%;height:auto}
+    .legend{padding:10px 12px 11px;gap:9px}
+    .legend .chips{display:grid;grid-template-columns:1fr;gap:6px;width:100%}
+    .chip{width:100%;justify-content:flex-start;gap:7px;padding:8px 10px}
+
+    /* tape: one card per account, no horizontal clipping */
+    .tapehead{flex-wrap:wrap;gap:2px 10px;padding:9px 13px}
+    .tapehead .lab{font-size:9px;letter-spacing:.1em}
+    .tapescroll{overflow:visible}
+    table,tbody,tr,td{display:block;width:100%}
+    thead{display:none}
+    tbody tr{display:grid;grid-template-columns:auto auto 1fr;gap:6px 8px;padding:11px 13px;border-bottom:1px solid var(--line)}
+    tbody td{padding:0;border:0}
+    tbody td:nth-child(1){grid-column:1;grid-row:1;font-weight:500;letter-spacing:.02em}
+    tbody td:nth-child(3){grid-column:2;grid-row:1;justify-self:start}
+    tbody td:nth-child(6){grid-column:3;grid-row:1;justify-self:end;text-align:right;font-size:9.5px;max-width:46%;line-height:1.25}
+    tbody td:nth-child(2){grid-column:1/-1;grid-row:2}
+    tbody td:nth-child(4){grid-column:1;grid-row:3;text-align:left}
+    tbody td:nth-child(5){grid-column:2/-1;grid-row:3;text-align:right}
+    tbody td:nth-child(4)::before,tbody td:nth-child(5)::before{content:attr(data-label);display:block;font-family:var(--mono);font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:3px}
+    tbody td:nth-child(4),tbody td:nth-child(5){font-family:var(--mono);font-size:13px}
+    tbody tr[aria-selected="true"] td:first-child{box-shadow:none}
+    tbody tr[aria-selected="true"]{box-shadow:inset 2px 0 0 var(--terra)}
+    tbody tr[aria-selected="true"] td{background:none}
+    .detailrow{display:block;padding:2px 13px 13px;background:rgba(20,35,29,.03);border-bottom:1px solid var(--line)}
+    .detailrow td{padding:0}
+    .detailgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px 12px}
+    .detailgrid > div{font-size:8.5px;letter-spacing:.08em}
+    .detailgrid b{font-size:12px;margin-top:2px}
+
+    /* dossier */
+    .dossier{padding-right:0;overflow:visible}
+    .dossier h2{font-size:26px}
+    .blurb{font-size:13px;max-width:none}
+    .big .v{font-size:34px}
+    .facts{grid-template-columns:1fr 1fr}
+    .checks{grid-template-columns:1fr}
+    .check{padding:5px 0}
+    .missline{grid-column:1/-1}
+    form.planform{grid-template-columns:1fr}
+    .actline{flex-wrap:wrap;gap:4px 10px}
+
+    footer{flex-direction:column;align-items:flex-start;gap:5px;padding:12px 0;margin-top:14px}
+    footer .lab{font-size:9px;line-height:1.45}
+  }
 </style>
 </head>
 <body>
@@ -283,7 +352,9 @@ function seeded(seed) {
   return () => { s = (s * 1664525 + 1013904223) % 4294967296; return s / 4294967296; };
 }
 const VIEW = { w: 780, h: 400 };
+const NARROW = { w: 440, h: 420, cx: 220, cy: 206, s: 0.62 };
 const C = { x: 390, y: 196 };
+const isNarrow = () => window.matchMedia("(max-width: 760px)").matches;
 
 function ringPoints(cx, cy, n, R, phase, jitter, seed) {
   const rnd = seeded(seed);
@@ -309,7 +380,10 @@ function drawRadar() {
   const canvas = document.getElementById("canvas");
   const old = canvas.querySelector("svg");
   if (old) old.remove();
-  const svg = svgEl("svg", { viewBox: `0 0 ${VIEW.w} ${VIEW.h}`, preserveAspectRatio:"xMidYMid meet", role:"img" });
+  const V = isNarrow() ? NARROW : { w: VIEW.w, h: VIEW.h, cx: 390, cy: 196, s: 1 };
+  const S = V.s;
+  C.x = V.cx; C.y = V.cy;
+  const svg = svgEl("svg", { viewBox: `0 0 ${V.w} ${V.h}`, preserveAspectRatio:"xMidYMid meet", role:"img" });
   svg.setAttribute("aria-label", "Bank graph: loops of accounts that pass money in a circle");
 
   const defs = svgEl("defs", {});
@@ -318,34 +392,37 @@ function drawRadar() {
     '<stop offset="100%" stop-color="#BE4B2B" stop-opacity="0"/></radialGradient>';
   svg.append(defs);
 
-  svg.append(svgEl("circle", { cx:C.x, cy:C.y, r:214, fill:"url(#glow)" }));
+  svg.append(svgEl("circle", { cx:C.x, cy:C.y, r:214*S, fill:"url(#glow)" }));
 
   // depth rings
-  [58,108,158,200].forEach((r, i) => {
+  [58,108,158,200].forEach((r0, i) => {
+    const r = r0 * S;
     svg.append(svgEl("circle", { cx:C.x, cy:C.y, r, fill:"none", stroke:"rgba(20,35,29,.14)",
       "stroke-width":1, "stroke-dasharray":"2 6" }));
-    const t = svgEl("text", { x:C.x - r + 3, y:C.y - 5, class:"hoplab" });
-    t.textContent = String(i + 1);
-    svg.append(t);
+    if (S === 1) {
+      const t = svgEl("text", { x:C.x - r + 3, y:C.y - 5, class:"hoplab" });
+      t.textContent = String(i + 1);
+      svg.append(t);
+    }
   });
   // tick ring
   for (let d = 0; d < 360; d += 10) {
     const a = (d - 90) * Math.PI / 180;
     const long = d % 90 === 0;
     svg.append(svgEl("line", {
-      x1:C.x + 202*Math.cos(a), y1:C.y + 202*Math.sin(a),
-      x2:C.x + (long?210:206)*Math.cos(a), y2:C.y + (long?210:206)*Math.sin(a),
+      x1:C.x + 202*S*Math.cos(a), y1:C.y + 202*S*Math.sin(a),
+      x2:C.x + (long?210:206)*S*Math.cos(a), y2:C.y + (long?210:206)*S*Math.sin(a),
       stroke:"var(--ink)", "stroke-width":long?1:.5, opacity:.32 }));
   }
   // sweep
   const sa = (-90 + 26) * Math.PI/180, sb = (-90 + 62) * Math.PI/180;
-  svg.append(svgEl("path", { d:`M ${C.x} ${C.y} L ${C.x+200*Math.cos(sa)} ${C.y+200*Math.sin(sa)} ` +
-    `A 200 200 0 0 1 ${C.x+200*Math.cos(sb)} ${C.y+200*Math.sin(sb)} Z`, fill:"var(--terra)", opacity:.05 }));
+  svg.append(svgEl("path", { d:`M ${C.x} ${C.y} L ${C.x+200*S*Math.cos(sa)} ${C.y+200*S*Math.sin(sa)} ` +
+    `A ${200*S} ${200*S} 0 0 1 ${C.x+200*S*Math.cos(sb)} ${C.y+200*S*Math.sin(sb)} Z`, fill:"var(--terra)", opacity:.05 }));
 
   // scattered accounts
   const rnd = seeded(7);
   for (let i = 0; i < 170; i++) {
-    const a = rnd() * Math.PI * 2, r = 26 + rnd() * 176;
+    const a = rnd() * Math.PI * 2, r = (26 + rnd() * 176) * S;
     const x = C.x + r * Math.cos(a), y = C.y + r * Math.sin(a);
     svg.append(svgEl("circle", { cx:x.toFixed(1), cy:y.toFixed(1), r:(0.9 + rnd()*0.9).toFixed(1),
       fill:"var(--ink)", opacity:(0.10 + rnd()*0.12).toFixed(2) }));
@@ -355,7 +432,7 @@ function drawRadar() {
   const sel = state.detail ? state.detail.summary.ring_id : (rings[0] && rings[0].ring_id);
 
   // satellites for the unselected rings
-  const satSpots = [{ x:118, y:298, R:42 }, { x:662, y:104, R:42 }];
+  const satSpots = [{ x:C.x - 272*S, y:C.y + 102*S, R:42*S }, { x:C.x + 272*S, y:C.y - 92*S, R:42*S }];
   let si = 0;
   rings.filter(r => r.ring_id !== sel).forEach((ring) => {
     const spot = satSpots[si++ % satSpots.length];
@@ -367,7 +444,7 @@ function drawRadar() {
     d += " Z";
     g.append(svgEl("path", { d, fill:"none", stroke:"var(--sage)", "stroke-width":1.4, class:"loop-path" }));
     pts.forEach(p => g.append(svgEl("circle", { cx:p.x.toFixed(1), cy:p.y.toFixed(1), r:2.6, fill:"var(--sage)" })));
-    const tag = svgEl("text", { x:spot.x, y:spot.y + spot.R + 20, "text-anchor":"middle", class:"ringtag" });
+    const tag = svgEl("text", { x:spot.x, y:spot.y + spot.R + 20*S, "text-anchor":"middle", class:"ringtag" });
     tag.textContent = ring.ring_id + " \u00B7 " + ring.member_count;
     g.append(tag);
     g.addEventListener("click", () => selectRing(ring.ring_id));
@@ -380,7 +457,7 @@ function drawRadar() {
     const det = state.detail;
     const members = orderedMembers(det);
     const n = members.length;
-    const R = n <= 4 ? 150 : n <= 6 ? 160 : 162;
+    const R = (n <= 4 ? 150 : n <= 6 ? 160 : 162) * S;
     const pts = ringPoints(C.x, C.y, n, R, 24, 12, n + 11);
     const g = svgEl("g", { class:"ringhit" });
     const d = "M " + pts[0].x.toFixed(1) + " " + pts[0].y.toFixed(1) +
@@ -401,7 +478,7 @@ function drawRadar() {
       const mx = (p.x + q.x)/2, my = (p.y + q.y)/2;
       const outx = mx - C.x, outy = my - C.y, ol = Math.hypot(outx, outy) || 1;
       if (n <= 6) {
-        const lab = svgEl("text", { x:(mx + outx/ol*16).toFixed(1), y:(my + outy/ol*16 + 3).toFixed(1),
+        const lab = svgEl("text", { x:(mx + outx/ol*16*S).toFixed(1), y:(my + outy/ol*16*S + 3).toFixed(1),
           "text-anchor":"middle", class:"amlab" });
         lab.textContent = compactMoney(hop.amount);
         g.append(lab);
@@ -412,6 +489,7 @@ function drawRadar() {
       const p = pts[i];
       const isHot = m.action === "hold" || m.needs_approval;
       const col = m.role === "cash-out" ? "var(--terra)" : m.role === "entry" ? "var(--moss)" : "var(--ink)";
+      const colHex = m.role === "cash-out" ? "#BE4B2B" : m.role === "entry" ? "#1F4B3A" : "#14231D";
       const node = svgEl("g", { class:"node", tabindex:"0", role:"button" });
       node.setAttribute("aria-label", m.account_id + ", " + m.holder + ", " + m.action_label);
       node.append(svgEl("circle", { cx:p.x, cy:p.y, r:19, fill:col, "fill-opacity":.10, stroke:col, "stroke-width":1.6, class:"halo" }));
@@ -420,10 +498,11 @@ function drawRadar() {
       }
       const id = svgEl("text", { x:p.x, y:p.y + 3.4, "text-anchor":"middle", class:"idlab" });
       id.textContent = m.account_id.replace("AX-", "");
-      id.setAttribute("fill", col);
+      id.style.fill = colHex;
       node.append(id);
 
-      const nx = p.x + (p.x - C.x) / R * 30, ny = p.y + (p.y - C.y) / R * 30;
+      const off = Math.max(26, 30 * S);
+      const nx = p.x + (p.x - C.x) / R * off, ny = p.y + (p.y - C.y) / R * off;
       const name = svgEl("text", {
         x:nx.toFixed(1), y:ny.toFixed(1), "text-anchor": (nx > C.x + 20) ? "start" : (nx < C.x - 20) ? "end" : "middle",
         class: "nodelab" + (isHot ? " hot" : "") });
@@ -474,8 +553,8 @@ function renderTape() {
       '<td class="mono">' + m.account_id + '</td>' +
       '<td class="who">' + m.holder + '<small>' + m.bank + ' \u00B7 ' + m.city + ' \u00B7 ' + m.age_days + ' days old</small></td>' +
       '<td><span class="role ' + (m.role === "cash-out" ? "cashout" : m.role) + '">' + m.role + '</span></td>' +
-      '<td class="num">' + money(m.ring_in) + '</td>' +
-      '<td class="num">' + money(m.ring_out) + '</td>' +
+      '<td class="num" data-label="Ring in">' + money(m.ring_in) + '</td>' +
+      '<td class="num" data-label="Ring out">' + money(m.ring_out) + '</td>' +
       '<td class="call ' + m.action + '">' + m.action_label + '</td>';
     tr.addEventListener("click", () => selectAccount(state.account === m.account_id ? null : m.account_id));
     body.append(tr);
@@ -746,6 +825,10 @@ document.getElementById("rescan").addEventListener("click", async (e) => {
   e.currentTarget.disabled = false;
 });
 
+let __narrow = isNarrow();
+window.addEventListener("resize", () => {
+  if (isNarrow() !== __narrow) { __narrow = isNarrow(); drawRadar(); }
+});
 renderAll();
 refresh();
 </script>
