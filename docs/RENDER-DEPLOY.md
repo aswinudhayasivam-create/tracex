@@ -1,4 +1,4 @@
-# Deploying TraceGuard on Render
+# Deploying Trace X on Render
 
 Written for the repository `aswinudhayasivam-create/traceguard`. Everything below is a field value
 to paste, in the order Render asks for it.
@@ -49,7 +49,7 @@ the service with all of the above already filled in.
 ## After the first deploy
 
 The first build takes three to five minutes because it installs pandas, scikit-learn and xgboost.
-When the deploy goes live, the service prints `TraceGuard Demo running` in the logs and the health
+When the deploy goes live, the service prints `Trace X Demo running` in the logs and the health
 check turns green.
 
 Checks to run on the published URL, in this order:

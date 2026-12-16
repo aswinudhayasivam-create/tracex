@@ -1,18 +1,18 @@
-# How to Explain TraceGuard
+# How to Explain Trace X
 
 ## The One-Sentence Version
 
-TraceGuard traces a reported scam payment across bank accounts in seconds, scores every account on the trail, and recommends a proportional action so analysts freeze real mules without harming innocent customers.
+Trace X traces a reported scam payment across bank accounts in seconds, scores every account on the trail, and recommends a proportional action so analysts freeze real mules without harming innocent customers.
 
 ## The Thirty-Second Version
 
-When a customer reports a scam transfer, criminals split and move the money across several mule accounts within minutes. TraceGuard follows that payment forward for up to four hops inside a 48-hour window, scores each account using both transparent rules and a machine-learning model, and explains each score in plain English. Instead of freezing every account on the path, it grades responses from Monitor up to Hold, requires supervisor approval with a legal basis for holds, and flags coerced or unwitting holders for verification first.
+When a customer reports a scam transfer, criminals split and move the money across several mule accounts within minutes. Trace X follows that payment forward for up to four hops inside a 48-hour window, scores each account using both transparent rules and a machine-learning model, and explains each score in plain English. Instead of freezing every account on the path, it grades responses from Monitor up to Hold, requires supervisor approval with a legal basis for holds, and flags coerced or unwitting holders for verification first.
 
 ## The Two-Minute Version
 
 Fraud teams face a painful trade-off after a scam report: act slowly and the money is withdrawn at an ATM; freeze everything on the transaction graph and you lock up innocent shops, freelancers, and students who were tricked into forwarding funds.
 
-TraceGuard solves this by combining three pieces in one screen:
+Trace X solves this by combining three pieces in one screen:
 
 1. **Tainted-money tracing:** Starting from the victim's transfer, it traces where the stolen funds actually went over 48 hours and four hops, ignoring unrelated background payments.
 2. **Dual-engine scoring with plain explanations:** Every account on the trail is scored by a 9-rule baseline and an XGBoost model. Analysts see both scores side by side along with three plain-English sentences explaining what drove the score—such as forwarding 98% of incoming funds within seven minutes.

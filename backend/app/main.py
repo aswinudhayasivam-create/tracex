@@ -30,7 +30,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(
-    title="TraceGuard API",
+    title="Trace X API",
     version="1.0.0",
     description="Trace a reported scam payment, score every account on the trail, and act in proportion.",
     lifespan=lifespan,
@@ -79,7 +79,7 @@ else:
     @app.get("/")
     def root_info() -> dict[str, str]:
         return {
-            "name": "TraceGuard API",
+            "name": "Trace X API",
             "version": "1.0.0",
             "description": "Trace a reported scam payment, score every account on the trail, and act in proportion.",
             "notice": DEMO_NOTICE,

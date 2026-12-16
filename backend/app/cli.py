@@ -77,7 +77,7 @@ def cmd_users() -> None:
 
 
 def main(argv: list[str] | None = None) -> None:
-    parser = argparse.ArgumentParser(prog="python -m backend.app.cli", description="TraceGuard backend CLI")
+    parser = argparse.ArgumentParser(prog="python -m backend.app.cli", description="Trace X backend CLI")
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_seed = sub.add_parser("seed", help="Seed synthetic accounts, transactions, users, and cases")

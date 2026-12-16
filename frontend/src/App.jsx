@@ -237,9 +237,17 @@ export default function App() {
             </div>
           </div>
         </div>
-        {notice && (
-          <footer className="mt-8 text-center text-xs text-[#8ba0bd]">{notice}</footer>
-        )}
+        <footer className="mt-8 space-y-1 text-center text-xs text-[#8ba0bd]">
+          {notice && <p>{notice}</p>}
+          <p>
+            <a
+              className="underline decoration-[#1e2a3f] underline-offset-2 hover:text-[#e6edf7]"
+              href="https://tracex-radar.onrender.com"
+            >
+              Open the ring radar demo &rarr;
+            </a>
+          </p>
+        </footer>
       </div>
     );
   }
@@ -347,11 +355,15 @@ export default function App() {
         </main>
       </div>
 
-      {notice && (
-        <footer className="border-t border-[#1e2a3f] bg-[#111a2b]/60 px-5 py-2.5 text-center text-xs text-[#8ba0bd]">
-          {notice}
-        </footer>
-      )}
+      <footer className="border-t border-[#1e2a3f] bg-[#111a2b]/60 px-5 py-2.5 text-center text-xs text-[#8ba0bd]">
+        {notice && <span className="mr-2">{notice}</span>}
+        <a
+          className="whitespace-nowrap underline decoration-[#1e2a3f] underline-offset-2 hover:text-[#e6edf7]"
+          href="https://tracex-radar.onrender.com"
+        >
+          Ring radar demo &rarr;
+        </a>
+      </footer>
     </div>
   );
 }

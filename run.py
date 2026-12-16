@@ -43,7 +43,7 @@ def main() -> None:
 
     host = os.environ.get("HOST", "0.0.0.0")
     port = int(os.environ.get("PORT", "8000"))
-    print(f"\nTraceGuard Demo running at http://{host}:{port}")
+    print(f"\nTrace X demo running at http://{host}:{port}")
     print(f"Shared password for all demo users: {DEFAULT_PASSWORD}")
     for u in DEMO_USERS:
         print(f"  - {u['role']:10s} | {u['email']} ({u['name']})")

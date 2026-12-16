@@ -1,6 +1,6 @@
 # Architecture
 
-TraceGuard is a three-layer web application built with Python 3.10, FastAPI, SQLAlchemy 2.0, pandas, NetworkX, XGBoost, SHAP, PyJWT, bcrypt, and pytest on the backend, and React 18, Vite 5, Tailwind CSS 3, and Cytoscape.js on the frontend. SQLite backs the local demo; setting `TRACEGUARD_DATABASE_URL` switches persistence to PostgreSQL.
+Trace X is a three-layer web application built with Python 3.10, FastAPI, SQLAlchemy 2.0, pandas, NetworkX, XGBoost, SHAP, PyJWT, bcrypt, and pytest on the backend, and React 18, Vite 5, Tailwind CSS 3, and Cytoscape.js on the frontend. SQLite backs the local demo; setting `TRACEGUARD_DATABASE_URL` switches persistence to PostgreSQL.
 
 ## Three Layers
 

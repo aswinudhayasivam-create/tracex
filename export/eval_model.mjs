@@ -1,4 +1,4 @@
-// Evaluates the exported TraceGuard tree ensemble. Same trees as the Python build,
+// Evaluates the exported Trace X tree ensemble. Same trees as the Python build,
 // same splits, same scores. Nothing is retrained here.
 //
 // Two details make it match xgboost exactly:

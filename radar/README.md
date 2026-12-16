@@ -2,7 +2,7 @@
 
 Find the ring, not just the account.
 
-TraceGuard follows one reported payment forward. Trace X starts from the other end: it reads the whole bank, finds loops of accounts that keep passing money to each other, scores each loop, and turns that into a takedown plan with a signature on it.
+The trail demo follows one reported payment forward. Trace X starts from the other end: it reads the whole bank, finds loops of accounts that keep passing money to each other, scores each loop, and turns that into a takedown plan with a signature on it.
 
 Same problem space, different question. A trail tool answers "where did this payment go". Trace X answers "which circles are laundering money right now, and who do we act on first".
 

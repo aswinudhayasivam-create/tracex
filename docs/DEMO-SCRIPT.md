@@ -4,7 +4,7 @@ Start the server with `python run.py` and open `http://127.0.0.1:8000` before be
 
 ## Step 1: Sign In as the Analyst (0:00 – 0:30)
 
-- **Click:** On the login screen, enter `analyst@traceguard.demo` and `TraceGuard#2026`, then click **Sign in**.
+- **Click:** On the login screen, enter `analyst@traceguard.demo` and `Trace X#2026`, then click **Sign in**.
 - **Say:** "We are signing in as Meera, a fraud analyst. Notice the footer banner reminding us that all 431 accounts and 3,108 transactions in this environment are synthetic."
 - **What can go wrong:** If the login fails with `401`, check that `python run.py` finished seeding or run `python -m backend.app.cli seed --reset`.
 
@@ -28,7 +28,7 @@ Start the server with `python run.py` and open `http://127.0.0.1:8000` before be
 
 ## Step 5: Switch to Supervisor, Approve, and Check Audit Log (3:15 – 4:15)
 
-- **Click:** Click **Sign out** in the top bar, sign in as `supervisor@traceguard.demo` (`TraceGuard#2026`), open **Approvals** in the left navigation, click **Approve** on `MR-2026-0001` (`ACC-2001`), enter a note, and click **Confirm approval**. Then click **Audit log**.
+- **Click:** Click **Sign out** in the top bar, sign in as `supervisor@traceguard.demo` (`Trace X#2026`), open **Approvals** in the left navigation, click **Approve** on `MR-2026-0001` (`ACC-2001`), enter a note, and click **Confirm approval**. Then click **Audit log**.
 - **Say:** "Ravi, the supervisor, reviews the legal basis and approves the hold. In the audit log, every action—login, case trace, hold proposal, and supervisor approval—is recorded with timestamp, actor, and role."
 - **What can go wrong:** Analysts cannot see the **Approvals** or **Audit log** tabs (the API returns `403`); ensure you signed out of the analyst session first.
 
