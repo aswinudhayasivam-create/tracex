@@ -296,6 +296,14 @@ function ringPoints(cx, cy, n, R, phase, jitter, seed) {
   return pts;
 }
 
+function orderedMembers(d) {
+  const byId = new Map(d.members.map(m => [m.account_id, m]));
+  const out = [];
+  d.hops.forEach(h => { const m = byId.get(h.source); if (m && out.indexOf(m) < 0) out.push(m); });
+  d.members.forEach(m => { if (out.indexOf(m) < 0) out.push(m); });
+  return out;
+}
+
 /* ------------------------------------------------------------------ radar */
 function drawRadar() {
   const canvas = document.getElementById("canvas");
@@ -370,7 +378,8 @@ function drawRadar() {
   // the selected ring, large
   if (state.detail) {
     const det = state.detail;
-    const n = det.members.length;
+    const members = orderedMembers(det);
+    const n = members.length;
     const R = n <= 4 ? 150 : n <= 6 ? 160 : 162;
     const pts = ringPoints(C.x, C.y, n, R, 24, 12, n + 11);
     const g = svgEl("g", { class:"ringhit" });
@@ -399,7 +408,7 @@ function drawRadar() {
       }
     });
 
-    det.members.forEach((m, i) => {
+    members.forEach((m, i) => {
       const p = pts[i];
       const isHot = m.action === "hold" || m.needs_approval;
       const col = m.role === "cash-out" ? "var(--terra)" : m.role === "entry" ? "var(--moss)" : "var(--ink)";
@@ -455,9 +464,10 @@ function renderTape() {
   body.innerHTML = "";
   if (!state.detail) { head.textContent = "Accounts in the ring"; meta.textContent = ""; return; }
   const d = state.detail;
+  const members = orderedMembers(d);
   head.textContent = "Accounts in " + d.summary.ring_id;
   meta.textContent = d.members.length + " accounts \u00B7 " + when(d.summary.first_seen) + " \u2192 " + clock(d.summary.last_seen);
-  d.members.forEach((m) => {
+  members.forEach((m) => {
     const tr = document.createElement("tr");
     tr.setAttribute("aria-selected", String(state.account === m.account_id));
     tr.innerHTML =
