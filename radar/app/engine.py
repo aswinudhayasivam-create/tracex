@@ -210,6 +210,13 @@ def detect_rings(bank: Bank, min_amount: float = RING_EDGE_FLOOR,
         else:
             graph.add_edge(t.source, t.target, amount=t.amount, count=1)
 
+    # A loop we will keep needs every hop to have run at least twice, so a
+    # transfer seen once cannot be part of one. Dropping those edges first keeps
+    # the cycle search off paths that can only fail the repeat rule.
+    one_off = [(u, v) for u, v, d in graph.edges(data=True)
+               if d["count"] < 2]
+    graph.remove_edges_from(one_off)
+
     cycles: list[list[str]] = []
     seen: set[str] = set()
     for cycle in nx.simple_cycles(graph, length_bound=max_len):
