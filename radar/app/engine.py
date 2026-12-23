@@ -249,25 +249,61 @@ def _ring_transfers(bank: Bank, members: list[str]) -> list[Transfer]:
     return [t for t in bank.transfers if t.source in inside and t.target in inside]
 
 
+# One trip round the circle has to finish inside a day to count as a pass.
+PASS_WINDOW = timedelta(hours=24)
+
+
+def ordered_passes(members: list[str], hops: list[Transfer],
+                   window: timedelta = PASS_WINDOW) -> list[list[Transfer]]:
+    """Trips round the circle in which every hop happens after the one before.
+
+    Money cannot leave an account before it arrives, so a set of transfers that
+    only closes when time is ignored is not a pass. Each transfer is used once.
+    The circle has no fixed start, so every starting point is tried.
+    """
+    size = len(members)
+    legs: dict[tuple[str, str], list[Transfer]] = {}
+    for t in sorted(hops, key=lambda x: x.ts):
+        legs.setdefault((t.source, t.target), []).append(t)
+
+    best: list[list[Transfer]] = []
+    for start in range(size):
+        route = [(members[(start + i) % size], members[(start + i + 1) % size]) for i in range(size)]
+        used: set[int] = set()
+        found: list[list[Transfer]] = []
+        for first in legs.get(route[0], []):
+            trip = [first]
+            for leg in route[1:]:
+                nxt = next((t for t in legs.get(leg, [])
+                            if id(t) not in used and t.ts > trip[-1].ts
+                            and t.ts - first.ts <= window), None)
+                if nxt is None:
+                    break
+                trip.append(nxt)
+            if len(trip) == size:
+                used.update(id(t) for t in trip)
+                found.append(trip)
+        if len(found) > len(best) or (
+            found and len(found) == len(best) and found[0][0].ts < best[0][0].ts
+        ):
+            best = found
+    return best
+
+
 def _build_ring(bank: Bank, members: list[str], idx: int) -> Ring | None:
     inside = set(members)
     hops_all = sorted(_ring_transfers(bank, members), key=lambda t: t.ts)
     if not hops_all:
         return None
 
-    # How many times the whole circle repeats: count passes through the
-    # smallest-volume edge, which is the loop's choke point.
-    edge_counts: dict[tuple[str, str], int] = {}
-    for t in hops_all:
-        edge_counts[(t.source, t.target)] = edge_counts.get((t.source, t.target), 0) + 1
-    repeats = min(edge_counts.values()) if edge_counts else 1
+    # The circle repeats only if the money went round, in order, at least twice.
+    passes = ordered_passes(members, [t for t in hops_all if t.amount >= RING_EDGE_FLOOR])
+    if len(passes) < 2:
+        return None
+    repeats = len(passes)
 
-    # One representative pass: the earliest hop on each edge of the cycle.
-    first_by_edge: dict[tuple[str, str], Transfer] = {}
-    for t in hops_all:
-        first_by_edge.setdefault((t.source, t.target), t)
-    hops = [(t.source, t.target, t.amount, t.ts) for t in first_by_edge.values()]
-    hops.sort(key=lambda h: h[3])
+    # One representative pass: the earliest complete trip round the circle.
+    hops = [(t.source, t.target, t.amount, t.ts) for t in passes[0]]
 
     total_moved = sum(h[2] for h in hops)
     if total_moved <= 0:
