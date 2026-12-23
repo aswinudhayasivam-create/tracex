@@ -12,7 +12,7 @@ and the number that fired or missed; nothing is hidden behind a model. Every
 account in the circle gets a role — entry, relay, or cash-out — and a proposed
 action matched to that role. The console then builds a takedown plan for the
 ring: the freezes it asks for, the legal basis, who proposed it, and a
-supervisor's signature. The proposer cannot sign their own plan.
+supervisor's sign-off. Roles are a demo switch, not a login.
 
 The ring radar lives in [`radar/`](radar/) (Python, FastAPI, NetworkX,
 server-rendered console, no database; see [`radar/README.md`](radar/README.md)
@@ -26,13 +26,13 @@ python run.py
 
 ## Chain work so far
 
-**The console anchors.** When a supervisor signs off a takedown plan, the
-console builds the dossier for that ring, hashes it, and writes the hash into a
-Sepolia testnet transaction. It also reads any transaction back and reports
-whether the copy you hold still hashes to what the chain carries — the Verify
-button in the console, or `GET /api/rings/{id}/anchor/verify`. Reads use
-JSON-RPC over the standard library; the signing key is supplied by the host at
-runtime and is never stored in this repo. See [`radar/app/chain.py`](radar/app/chain.py).
+**The console can anchor.** With a signing key and a supervisor code set on the
+host, signing off a takedown plan hashes that ring's dossier and writes the hash
+into a Sepolia testnet transaction. It also reads a transaction back and checks
+the hash, the ring, the sending wallet and that the transaction succeeded. No
+console-written transaction has been published yet. The key and the code are
+supplied by the host and are never stored in this repo. See
+[`radar/app/chain.py`](radar/app/chain.py).
 
 **The first anchor was made by hand.** Before that code existed, on 23 December
 2026, the SHA-256 of
@@ -42,12 +42,19 @@ into Sepolia transaction
 12397277, by the wallet that signed it. The console did not write that
 transaction. It is kept as its own dated fact, not as evidence of the code above.
 
-**Polygon read.** 1,000 blocks of native USDC, about 33 minutes of chain time:
-15,210 transfers. At a 285 USDC floor that left 93 candidate loops, and 20 in
-which every hop had repeated. These are loops, not proven laundering. Repeat
-counts such as 11, 22 and 45 look more like bots or exchange routing, and 23 of
-the 37 addresses carry contract code we have not identified. The script, the
-slice and the result are in [`docs/polygon/`](docs/polygon/).
+**Polygon read.** 1,001 blocks of native USDC, about 33 minutes of chain time:
+15,221 Transfer logs. Applying the 285 USDC floor to each transfer, as the engine
+does, leaves 1,157 transfers over 731 edges. From those there are 55 candidate
+loops of 3 to 9 accounts, and **one** in which every hop repeated. That one runs
+through `0xdc5634cb…`, which PolygonScan labels DTR: Treasury, so it is routing
+through named infrastructure, not a ring of cooperating accounts. **No loop in
+this slice survives as unexplained.**
+
+An earlier version of this run applied the floor to the total each pair moved
+rather than to each transfer, which reported 20 repeated loops. That was wrong,
+and this is the corrected result. These are loops, not proven laundering, and
+they have not been scored. The scripts, the slice and the result are in
+[`docs/polygon/`](docs/polygon/).
 
 > **Also in this repo: the trail app.** An earlier and separate product that
 > traces one reported scam payment forward. It is not the ring radar above. See
