@@ -1,0 +1,15 @@
+{
+  "RX-01": [
+    {
+      "ring_id": "RX-01",
+      "tx_hash": "0xda9a3d5973fa04d8bc2decb4835ad6ff568d0c91bcc57ad33e20f2d717c9c8c8",
+      "digest": "3471fcf6c07acacc1ab7c0e018655b1f267dd993711918ac913cb90a9cba2475",
+      "payload": "tracex:v1:dossier:RX-01:sha256:3471fcf6c07acacc1ab7c0e018655b1f267dd993711918ac913cb90a9cba2475:2026-12-23T16:10Z",
+      "how": "signed by hand on 23 Dec 2026",
+      "at": "2026-12-23T21:40:00+05:30",
+      "from_address": "0xDF8f4616dE4cD19515F5897BB526d948508E68b0",
+      "explorer": "https://sepolia.etherscan.io/tx/0xda9a3d5973fa04d8bc2decb4835ad6ff568d0c91bcc57ad33e20f2d717c9c8c8",
+      "dossier_file": "RX-01-dossier.json"
+    }
+  ]
+}
