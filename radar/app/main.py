@@ -30,7 +30,7 @@ IST = timezone(timedelta(hours=5, minutes=30))
 app = FastAPI(title="Trace X", version="1.0.0", description="Find the ring, not just the account.")
 
 _state: dict[str, Any] = {}
-_lock = threading.Lock()
+_lock = threading.RLock()
 
 
 def _detect() -> None:
@@ -202,9 +202,44 @@ class AnchorRequest(BaseModel):
     actor: str = Field(default="analyst", max_length=40)
 
 
+def _anchor_now(ring_id: str, how: str) -> dict:
+    """Build the dossier, hash it and write the hash. Never raises: the reason lands in the record."""
+    text = _dossier_text(_dossier(ring_id))
+    digest = chain.digest_of(text)
+    payload = chain.payload_for(ring_id, digest)
+    record = {
+        "ring_id": ring_id,
+        "digest": digest,
+        "payload": payload,
+        "how": how,
+        "at": datetime.now(chain.IST).isoformat(timespec="seconds"),
+        "tx_hash": None,
+        "status": "unsigned",
+        "dossier_text": text,
+    }
+    if not chain.signer_configured():
+        return record
+    try:
+        sent = chain.send_anchor(payload)
+    except chain.ChainError as exc:
+        record["status"] = "failed"
+        record["error"] = str(exc)
+        return record
+    record.update(
+        tx_hash=sent["tx_hash"],
+        from_address=sent["from"],
+        explorer=sent["explorer"],
+        status="anchored",
+    )
+    _state["anchors"].setdefault(ring_id, []).insert(0, record)
+    _audit("system", "dossier.anchored", ring_id,
+           f"dossier {digest[:16]} written to {sent['tx_hash'][:18]}")
+    return record
+
+
 @app.post("/api/rings/{ring_id}/anchor")
 def anchor_ring(ring_id: str, payload: AnchorRequest | None = None) -> dict:
-    """Build the dossier, hash it, and write that hash to the chain."""
+    """Write the dossier hash to the chain, on a supervisor's word."""
     actor = (payload.actor if payload else "analyst") or "analyst"
     if actor.strip().lower() != "supervisor":
         raise HTTPException(
@@ -213,41 +248,15 @@ def anchor_ring(ring_id: str, payload: AnchorRequest | None = None) -> dict:
         )
     if ring_id not in _state["by_id"]:
         raise HTTPException(status_code=404, detail=f"Ring {ring_id} is not in the radar")
-    text = _dossier_text(_dossier(ring_id))
-    digest = chain.digest_of(text)
-    payload = chain.payload_for(ring_id, digest)
-    record = {
-        "ring_id": ring_id,
-        "digest": digest,
-        "payload": payload,
-        "how": "written by the console",
-        "at": datetime.now(chain.IST).isoformat(timespec="seconds"),
-        "tx_hash": None,
-        "status": "unsigned",
-        "dossier_text": text,
-    }
-    if chain.signer_configured():
-        try:
-            with _lock:
-                sent = chain.send_anchor(chain.payload_for(ring_id, digest))
-        except chain.ChainError as exc:
-            record["status"] = "failed"
-            record["error"] = str(exc)
-            return {"status": "failed", "error": str(exc), "prepared": {
-                "ring_id": ring_id, "digest": digest, "payload": payload}}
-        record.update(
-            tx_hash=sent["tx_hash"],
-            from_address=sent["from"],
-            explorer=sent["explorer"],
-            status="anchored",
-        )
-        _state["anchors"].setdefault(ring_id, []).insert(0, record)
-        _audit("system", "dossier.anchored", ring_id,
-               f"dossier {digest[:16]} written to {sent['tx_hash'][:18]}")
-        return {"status": "anchored", "anchor": {
-            k: v for k, v in record.items() if k != "dossier_text"}}
-    return {"status": "unsigned", "prepared": {
-        "ring_id": ring_id, "digest": digest, "payload": payload}}
+    with _lock:
+        record = _anchor_now(ring_id, "written by the console")
+    if record["status"] == "anchored":
+        return {"status": "anchored", "anchor": {k: v for k, v in record.items() if k != "dossier_text"}}
+    if record["status"] == "failed":
+        return {"status": "failed", "error": record.get("error", "unknown error"),
+                "prepared": {"ring_id": ring_id, "digest": record["digest"], "payload": record["payload"]}}
+    return {"status": "unsigned",
+            "prepared": {"ring_id": ring_id, "digest": record["digest"], "payload": record["payload"]}}
 
 
 @app.get("/api/rings/{ring_id}/anchor/verify")
@@ -423,6 +432,9 @@ def _decide(ring_id: str, action: str, payload: ApprovalRequest) -> dict:
         plan["decided_by"] = payload.actor
         plan["decided_at"] = datetime.now(timezone.utc).isoformat()
         plan["decision_note"] = payload.note.strip()
+        if plan["status"] == "approved":
+            anchored = _anchor_now(ring_id, "written by the console on supervisor sign-off")
+            plan["anchor"] = {k: v for k, v in anchored.items() if k != "dossier_text"}
         _audit(payload.actor, f"takedown.{plan['status']}", ring_id,
                f"{action} recorded by {payload.actor}")
         return plan
