@@ -73,9 +73,10 @@ def loops_through(index: Index, wallet: str, window: float, max_len: int = 9,
     1. Walk backwards from the wallet to learn how far each account is from it.
     2. Walk forwards, dropping any path that cannot get back in time or in order.
     Accounts with more than `hub` partners (exchanges, routers) are not walked
-    through. Short loops are searched first, so if the clock runs out the answer
-    still holds for every loop up to `searched_to` accounts long. Nobody should
-    read an unfinished search as an all-clear.
+    through, and that makes the answer incomplete too: a loop that closes through
+    a hub is not found. Short loops are searched first, so if the clock runs out
+    the answer still holds for every loop up to `searched_to` accounts long.
+    Nobody should read an unfinished search as an all-clear.
     """
     stop, searched_to, hubs = time.monotonic() + seconds, max_len, set()
 
@@ -115,8 +116,9 @@ def loops_through(index: Index, wallet: str, window: float, max_len: int = 9,
             k = bisect_right(orders, reached)
             if k < len(orders):
                 line.append((route + (to,), orders[k]))
-    return {"loops": loops, "complete": searched_to == max_len, "searched_to": searched_to,
-            "hubs_skipped": sorted(hubs)}
+    # A skipped hub is a hole in the search, so the answer is not complete either.
+    return {"loops": loops, "complete": searched_to == max_len and not hubs,
+            "searched_to": searched_to, "hubs_skipped": sorted(hubs)}
 
 
 def all_loops(index: Index, window: float, max_len: int = 9, min_passes: int = 2,
