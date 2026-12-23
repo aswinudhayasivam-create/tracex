@@ -7,6 +7,7 @@ shows comes from here.
 
 from __future__ import annotations
 
+import hmac
 import json
 import os
 import threading
@@ -14,7 +15,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -23,6 +24,19 @@ from app.engine import AS_OF, Bank, detect_rings, member_roles
 
 STATIC_DIR = "app/static"
 DATA_DIR = "data"
+
+# Writing to the chain spends the host's test ETH, so it needs a code that only
+# the supervisor holds. Set both of these on the host, never in the repo.
+SUPERVISOR_CODE = (os.environ.get("TRACEX_SUPERVISOR_CODE") or "").strip()
+
+# Wallets whose anchors we accept as ours. Anyone can write a payload in our
+# format, so a matching hash from an unknown wallet proves nothing.
+KNOWN_SIGNERS = {
+    a.strip().lower()
+    for a in os.environ.get(
+        "TRACEX_SIGNERS", "0xDF8f4616dE4cD19515F5897BB526d948508E68b0"
+    ).split(",") if a.strip()
+}
 
 # Render runs in UTC; the console speaks IST.
 IST = timezone(timedelta(hours=5, minutes=30))
@@ -106,20 +120,22 @@ def _load_anchors() -> dict[str, list[dict]]:
     return {ring_id: list(records) for ring_id, records in stored.items() if records}
 
 
-def _dossier(ring_id: str) -> dict:
-    """The dossier for one ring, in the same shape as the published file."""
+def _dossier(ring_id: str, plan: dict) -> dict:
+    """Version 2 of the dossier: the ring, its transfers, and the decision on it."""
     ring = _state["by_id"][ring_id]
     members = _state["roles"][ring_id]
     summary = _ring_summary(ring)
-    window = int(
-        (max(h[3] for h in ring.hops) - min(h[3] for h in ring.hops)).total_seconds() // 60
-    )
+    bank = _state["bank"]
+    inside = set(ring.members)
+    moves = [t for t in bank.transfers if t.source in inside and t.target in inside]
+    minutes = int((ring.hops[-1][3] - ring.hops[0][3]).total_seconds() // 60)
     return {
         "product": "Trace X ring radar",
-        "version": 1,
+        "version": 2,
         "dossier_id": ring_id,
         "generated_at": datetime.now(chain.IST).isoformat(timespec="seconds"),
-        "dataset": "generated synthetic bank, 440 accounts, 2600 transfers, 3 planted rings",
+        "dataset": f"generated synthetic bank, {len(bank.accounts)} accounts, "
+                   f"{len(bank.transfers)} transfers",
         "ring": {
             "accounts": len(members),
             "accounts_detail": [
@@ -133,9 +149,15 @@ def _dossier(ring_id: str) -> dict:
                 for m in members
             ],
             "passes": summary["repeats"],
-            "window_minutes": window,
-            "per_pass_inr": round(summary["moved_per_pass"]),
-            "moved_total_inr": round(summary["moved_per_pass"] * summary["repeats"]),
+            "minutes_per_pass": minutes,
+            "first_transfer": min(t.ts for t in moves).isoformat(),
+            "last_transfer": max(t.ts for t in moves).isoformat(),
+            "largest_hop_inr": round(max(h[2] for h in ring.hops)),
+            "sum_of_hops_per_pass_inr": round(summary["moved_per_pass"]),
+            "transfers": [
+                {"from": t.source, "to": t.target, "inr": round(t.amount), "at": t.ts.isoformat()}
+                for t in moves
+            ],
             "score": round(summary["score"]),
             "tier": summary["tier_label"].lower(),
             "checks_fired": [
@@ -147,16 +169,13 @@ def _dossier(ring_id: str) -> dict:
                 for c in ring.checks if not c["fired"]
             ],
         },
-        "real_data_test": {
-            "chain": "polygon",
-            "token": "native USDC",
-            "blocks": 1000,
-            "transfers": 15210,
-            "threshold_usdc": 285,
-            "candidate_loops": 93,
-            "loops_all_hops_repeated": 20,
-            "distinct_addresses_in_loops": 37,
-            "addresses_with_code": 23,
+        "decision": {
+            "status": plan["status"],
+            "legal_basis": plan["legal_basis"],
+            "proposed_by": plan["requested_by"],
+            "proposed_at": plan["requested_at"],
+            "decided_by": plan["decided_by"],
+            "decided_at": plan["decided_at"],
         },
     }
 
@@ -198,13 +217,33 @@ def ring_anchors(ring_id: str) -> dict:
     return {"ring_id": ring_id, "anchors": records}
 
 
+@app.get("/api/rings/{ring_id}/dossier")
+def download_dossier(ring_id: str, tx: str | None = None) -> Response:
+    """The exact bytes that were hashed, so the copy outlives this server."""
+    records = _state["anchors"].get(ring_id, [])
+    record = next((r for r in records if tx is None or r.get("tx_hash") == tx), None)
+    held = _held_dossier(record) if record else None
+    if held is None:
+        raise HTTPException(status_code=404, detail=f"No anchored dossier on file for {ring_id}")
+    name = f"{ring_id}-{record['digest'][:12]}.json"
+    return Response(held.encode("utf-8"), media_type="application/json",
+                    headers={"Content-Disposition": f'attachment; filename="{name}"'})
+
+
 class AnchorRequest(BaseModel):
-    actor: str = Field(default="analyst", max_length=40)
+    code: str = Field(default="", max_length=200)
 
 
-def _anchor_now(ring_id: str, how: str) -> dict:
+def _check_code(code: str) -> None:
+    if not SUPERVISOR_CODE:
+        raise HTTPException(status_code=403, detail="Writing is off: no supervisor code is set on this host.")
+    if not hmac.compare_digest(code.strip().encode(), SUPERVISOR_CODE.encode()):
+        raise HTTPException(status_code=403, detail="That supervisor code is not right.")
+
+
+def _anchor_now(ring_id: str, how: str, plan: dict) -> dict:
     """Build the dossier, hash it and write the hash. Never raises: the reason lands in the record."""
-    text = _dossier_text(_dossier(ring_id))
+    text = _dossier_text(_dossier(ring_id, plan))
     digest = chain.digest_of(text)
     payload = chain.payload_for(ring_id, digest)
     record = {
@@ -239,17 +278,18 @@ def _anchor_now(ring_id: str, how: str) -> dict:
 
 @app.post("/api/rings/{ring_id}/anchor")
 def anchor_ring(ring_id: str, payload: AnchorRequest | None = None) -> dict:
-    """Write the dossier hash to the chain, on a supervisor's word."""
-    actor = (payload.actor if payload else "analyst") or "analyst"
-    if actor.strip().lower() != "supervisor":
-        raise HTTPException(
-            status_code=403,
-            detail="Only a supervisor can write a dossier to the chain.",
-        )
+    """Write the hash of a signed-off dossier to the chain. Once per plan."""
     if ring_id not in _state["by_id"]:
         raise HTTPException(status_code=404, detail=f"Ring {ring_id} is not in the radar")
+    _check_code(payload.code if payload else "")
     with _lock:
-        record = _anchor_now(ring_id, "written by the console")
+        plan = next((t for t in _state["takedowns"] if t["ring_id"] == ring_id), None)
+        if plan is None or plan["status"] != "approved":
+            raise HTTPException(status_code=409, detail="Only a signed-off plan can be anchored.")
+        if (plan.get("anchor") or {}).get("status") == "anchored":
+            raise HTTPException(status_code=409, detail="This plan is already anchored.")
+        record = _anchor_now(ring_id, "written by the console", plan)
+        plan["anchor"] = {k: v for k, v in record.items() if k != "dossier_text"}
     if record["status"] == "anchored":
         return {"status": "anchored", "anchor": {k: v for k, v in record.items() if k != "dossier_text"}}
     if record["status"] == "failed":
@@ -257,6 +297,23 @@ def anchor_ring(ring_id: str, payload: AnchorRequest | None = None) -> dict:
                 "prepared": {"ring_id": ring_id, "digest": record["digest"], "payload": record["payload"]}}
     return {"status": "unsigned",
             "prepared": {"ring_id": ring_id, "digest": record["digest"], "payload": record["payload"]}}
+
+
+def _judge(onchain: dict, parsed: dict, local: str, ring_id: str | None) -> dict:
+    """A matching hash is not enough: right wallet, right ring, and a mined success."""
+    trusted = set(KNOWN_SIGNERS)
+    sender = (onchain.get("from") or "").lower()
+    if local != parsed["digest"]:
+        return {"match": False, "reason": "The file does not hash to what the transaction carries."}
+    if sender not in trusted:
+        return {"match": False, "reason": "The hash matches, but this wallet is not a known Trace X signer."}
+    if ring_id and parsed["ring_id"] != ring_id:
+        return {"match": False, "reason": f"The transaction is for {parsed['ring_id']}, not {ring_id}."}
+    if onchain["status"] is None:
+        return {"match": None, "reason": "The transaction is not in a block yet. Try again shortly."}
+    if onchain["status"] != "success":
+        return {"match": False, "reason": "The transaction failed on the chain."}
+    return {"match": True, "reason": "The file is unchanged since a known signer anchored it."}
 
 
 @app.get("/api/rings/{ring_id}/anchor/verify")
@@ -277,7 +334,7 @@ def verify_ring_anchor(ring_id: str, tx: str | None = None) -> dict:
     local = chain.digest_of(held)
     return {
         "checked": True,
-        "match": local == parsed["digest"],
+        **_judge(onchain, parsed, local, ring_id),
         "onchain_digest": parsed["digest"],
         "local_digest": local,
         "block": onchain["block"],
@@ -303,8 +360,12 @@ def verify_copy(payload: VerifyRequest) -> dict:
     except chain.ChainError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
     local = chain.digest_of(payload.dossier)
+    try:
+        named = json.loads(payload.dossier).get("dossier_id")
+    except (ValueError, AttributeError):
+        named = None
     return {
-        "match": local == parsed["digest"],
+        **_judge(onchain, parsed, local, named),
         "onchain_digest": parsed["digest"],
         "local_digest": local,
         "tx_hash": payload.tx_hash.strip(),
@@ -378,6 +439,7 @@ class TakedownRequest(BaseModel):
 
 class ApprovalRequest(BaseModel):
     note: str = Field(default="", max_length=500)
+    code: str = Field(default="", max_length=200)
     actor: str = Field(default="supervisor", max_length=40)
 
 
@@ -428,12 +490,16 @@ def _decide(ring_id: str, action: str, payload: ApprovalRequest) -> dict:
                 status_code=400,
                 detail="The person who proposed a plan cannot sign it off. Switch to a supervisor.",
             )
+        # A wrong code stops here, before anything is decided. No code at all is
+        # fine for the public demo: the plan is approved and nothing is written.
+        if action == "approve" and payload.code.strip():
+            _check_code(payload.code)
         plan["status"] = "approved" if action == "approve" else "rejected"
         plan["decided_by"] = payload.actor
         plan["decided_at"] = datetime.now(timezone.utc).isoformat()
         plan["decision_note"] = payload.note.strip()
-        if plan["status"] == "approved":
-            anchored = _anchor_now(ring_id, "written by the console on supervisor sign-off")
+        if plan["status"] == "approved" and payload.code.strip():
+            anchored = _anchor_now(ring_id, "written by the console on supervisor sign-off", plan)
             plan["anchor"] = {k: v for k, v in anchored.items() if k != "dossier_text"}
         _audit(payload.actor, f"takedown.{plan['status']}", ring_id,
                f"{action} recorded by {payload.actor}")
