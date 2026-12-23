@@ -41,6 +41,13 @@ it is a smaller result than the one this directory first published.
 
 ## What this does not show
 
+**The repeat rule here is not the engine's rule.** `find_loops.py` counts repeats
+on the aggregated edges, with no time ordering, because this slice carries no
+transfer timestamps. The engine's `ordered_passes` rebuilds each trip round the
+circle in time order inside a 24-hour window. So the one loop below is a loop by
+the looser rule; whether it would survive the engine's rule is not tested here.
+That is the next thing to fix, and it needs a slice with timestamps.
+
 These are loops, not laundering, and nothing here has been scored. A slice of
 1,001 blocks is a small window: a ring that spans a longer period will not appear
 in it, and one that repeats more slowly than these blocks allow will not either.
