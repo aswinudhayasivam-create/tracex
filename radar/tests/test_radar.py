@@ -205,7 +205,7 @@ def test_the_polygon_script_counts_only_forward_running_trips():
     assert module.trips_in_time_order(cycle, backwards) == 0
 
 
-def test_a_monthly_settlement_circle_is_not_frozen():
+def test_a_weekly_settlement_circle_is_not_frozen():
     from datetime import timedelta
 
     bank = Bank()
