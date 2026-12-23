@@ -312,6 +312,8 @@ def _build_ring(bank: Bank, members: list[str], idx: int) -> Ring | None:
     checks = _score_ring(bank, members, hops, hops_all, repeats, total_moved)
     score = round(min(100.0, sum(c["points"] for c in checks if c["fired"])), 1)
     tier, tier_label = tier_for(score)
+    if tier == "freeze" and not any(c["fired"] for c in checks if c["key"] in CORROBORATING):
+        tier, tier_label = "escalate", "Escalate: shape only, nothing corroborates it"
 
     return Ring(
         ring_id=f"RX-{idx:02d}",
@@ -398,6 +400,16 @@ def tier_for(score: float) -> tuple[str, str]:
         if score >= floor:
             return key, label
     return "ignore", "No action"
+
+
+# Freezing money is the one irreversible thing this console asks for, so a score
+# made only of shape is not enough for it. Every check about geometry is also
+# satisfied by an ordinary payment chain that settles in a circle: four businesses
+# paying each other monthly close fast, pass on nearly everything, repeat, shrink
+# and move real volume. The checks that are about the accounts and the money
+# rather than the shape are the ones that separate a business circle from a
+# laundering ring, and at least one of them has to fire before anything freezes.
+CORROBORATING = ("young_accounts", "round_amounts")
 
 
 # ---------------------------------------------------------------- members
