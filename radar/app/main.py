@@ -198,9 +198,19 @@ def ring_anchors(ring_id: str) -> dict:
     return {"ring_id": ring_id, "anchors": records}
 
 
+class AnchorRequest(BaseModel):
+    actor: str = Field(default="analyst", max_length=40)
+
+
 @app.post("/api/rings/{ring_id}/anchor")
-def anchor_ring(ring_id: str) -> dict:
+def anchor_ring(ring_id: str, payload: AnchorRequest | None = None) -> dict:
     """Build the dossier, hash it, and write that hash to the chain."""
+    actor = (payload.actor if payload else "analyst") or "analyst"
+    if actor.strip().lower() != "supervisor":
+        raise HTTPException(
+            status_code=403,
+            detail="Only a supervisor can write a dossier to the chain.",
+        )
     if ring_id not in _state["by_id"]:
         raise HTTPException(status_code=404, detail=f"Ring {ring_id} is not in the radar")
     text = _dossier_text(_dossier(ring_id))
@@ -218,7 +228,8 @@ def anchor_ring(ring_id: str) -> dict:
     }
     if chain.signer_configured():
         try:
-            sent = chain.send_anchor(payload)
+            with _lock:
+                sent = chain.send_anchor(chain.payload_for(ring_id, digest))
         except chain.ChainError as exc:
             record["status"] = "failed"
             record["error"] = str(exc)
