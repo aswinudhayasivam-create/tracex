@@ -361,7 +361,7 @@ def tier_for(score: float) -> tuple[str, str]:
 ACTION_BY_ROLE = {
     "entry": ("verify", "Verify holder"),
     "relay": ("escalate", "Escalate to fraud cell"),
-    "cash-out": ("hold", "Hold request"),
+    "cash-out": ("hold", "Freeze request"),
 }
 
 
@@ -403,3 +403,4 @@ def member_roles(bank: Bank, ring: Ring) -> list[dict]:
             "needs_approval": action == "hold",
         })
     return rows
+
