@@ -135,3 +135,45 @@ def test_visitor_text_is_escaped_in_the_page(client):
     assert "function esc(" in page
     assert "esc(t.legal_basis)" in page
     assert "esc(t.requested_by)" in page
+
+
+def test_approve_without_a_code_writes_nothing(client, monkeypatch):
+    """The public demo must still sign a plan off, and write nothing."""
+    called = []
+    monkeypatch.setattr(app_main, "_anchor_now", lambda *a, **k: called.append(a) or {})
+    client.post("/api/rings/RX-01/takedown", json={"legal_basis": "BNSS Sec 106", "actor": "analyst"})
+    plan = client.post("/api/rings/RX-01/approve", json={"actor": "supervisor", "code": ""}).json()
+    assert plan["status"] == "approved"
+    assert "anchor" not in plan
+    assert called == []
+
+
+def test_a_plan_anchors_only_once(client, monkeypatch):
+    monkeypatch.setattr(app_main, "SUPERVISOR_CODE", "right-code")
+    monkeypatch.setattr(app_main, "chain", type("C", (), {"signer_configured": staticmethod(lambda: True)}))
+    monkeypatch.setattr(app_main, "_anchor_now", lambda ring, how, plan: {
+        "ring_id": ring, "digest": "a" * 64, "payload": "p", "how": how, "at": "now",
+        "tx_hash": "0xdead", "status": "anchored", "dossier_text": "{}"})
+    client.post("/api/rings/RX-01/takedown", json={"legal_basis": "BNSS Sec 106", "actor": "analyst"})
+    client.post("/api/rings/RX-01/approve", json={"actor": "supervisor", "code": "right-code"})
+    second = client.post("/api/rings/RX-01/anchor", json={"code": "right-code"})
+    assert second.status_code == 409
+    assert "already anchored" in second.json()["detail"]
+
+
+def test_download_returns_the_exact_anchored_bytes(client):
+    response = client.get("/api/rings/RX-01/dossier")
+    assert response.status_code == 200
+    assert response.content == open("data/RX-01-dossier.json", "rb").read()
+    assert "attachment" in response.headers["content-disposition"]
+
+
+def test_verify_refuses_an_unknown_transaction(client):
+    response = client.get("/api/rings/RX-01/anchor/verify", params={"tx": "0x" + "1" * 64})
+    assert response.status_code == 404
+
+
+def test_judge_rejects_a_changed_file():
+    verdict = app_main._judge(onchain(), {"digest": "b" * 64, "ring_id": "RX-01"}, "a" * 64, "RX-01")
+    assert verdict["match"] is False
+    assert "does not hash" in verdict["reason"]
