@@ -7,8 +7,10 @@ shows comes from here.
 
 from __future__ import annotations
 
+import json
+import os
 import threading
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from fastapi import FastAPI, HTTPException
@@ -16,9 +18,14 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from app import chain
 from app.engine import AS_OF, Bank, detect_rings, member_roles
 
 STATIC_DIR = "app/static"
+DATA_DIR = "data"
+
+# Render runs in UTC; the console speaks IST.
+IST = timezone(timedelta(hours=5, minutes=30))
 
 app = FastAPI(title="Trace X", version="1.0.0", description="Find the ring, not just the account.")
 
@@ -26,16 +33,22 @@ _state: dict[str, Any] = {}
 _lock = threading.Lock()
 
 
-def _boot() -> None:
-    bank = Bank()
+def _detect() -> None:
+    """Run detection over the in-memory bank and stamp the moment it actually ran."""
+    bank = _state["bank"]
     rings = detect_rings(bank)
-    by_id = {r.ring_id: r for r in rings}
-    _state["bank"] = bank
     _state["rings"] = rings
-    _state["by_id"] = by_id
+    _state["by_id"] = {r.ring_id: r for r in rings}
     _state["roles"] = {r.ring_id: member_roles(bank, r) for r in rings}
+    _state["scanned_at"] = datetime.now(IST).isoformat()
+
+
+def _boot() -> None:
+    _state["bank"] = Bank()
     _state["takedowns"] = []
     _state["audit"] = []
+    _state["anchors"] = _load_anchors()
+    _detect()
 
 
 @app.on_event("startup")
@@ -79,6 +92,208 @@ def _ring_summary(ring) -> dict:
     }
 
 
+# ------------------------------------------------------------------ anchoring
+def _load_anchors() -> dict[str, list[dict]]:
+    """Anchors already on the chain, newest first. Seeded from data/anchors.json."""
+    path = os.path.join(DATA_DIR, "anchors.json")
+    if not os.path.exists(path):
+        return {}
+    try:
+        with open(path, encoding="utf-8") as handle:
+            stored = json.load(handle)
+    except (OSError, ValueError):
+        return {}
+    return {ring_id: list(records) for ring_id, records in stored.items() if records}
+
+
+def _dossier(ring_id: str) -> dict:
+    """The dossier for one ring, in the same shape as the published file."""
+    ring = _state["by_id"][ring_id]
+    members = _state["roles"][ring_id]
+    summary = _ring_summary(ring)
+    window = int(
+        (max(h[3] for h in ring.hops) - min(h[3] for h in ring.hops)).total_seconds() // 60
+    )
+    return {
+        "product": "Trace X ring radar",
+        "version": 1,
+        "dossier_id": ring_id,
+        "generated_at": datetime.now(chain.IST).isoformat(timespec="seconds"),
+        "dataset": "generated synthetic bank, 440 accounts, 2600 transfers, 3 planted rings",
+        "ring": {
+            "accounts": len(members),
+            "accounts_detail": [
+                {
+                    "id": m["account_id"],
+                    "role": m["role"],
+                    "ring_in": round(m["ring_in"]),
+                    "ring_out": round(m["ring_out"]),
+                    "call": m["action_label"].lower(),
+                }
+                for m in members
+            ],
+            "passes": summary["repeats"],
+            "window_minutes": window,
+            "per_pass_inr": round(summary["moved_per_pass"]),
+            "moved_total_inr": round(summary["moved_per_pass"] * summary["repeats"]),
+            "score": round(summary["score"]),
+            "tier": summary["tier_label"].lower(),
+            "checks_fired": [
+                {"check": c["label"].lower(), "points": c["points"]}
+                for c in ring.checks if c["fired"]
+            ],
+            "checks_missed": [
+                {"check": c["label"].lower(), "points": c["points"]}
+                for c in ring.checks if not c["fired"]
+            ],
+        },
+        "real_data_test": {
+            "chain": "polygon",
+            "token": "native USDC",
+            "blocks": 1000,
+            "transfers": 15210,
+            "threshold_usdc": 285,
+            "candidate_loops": 93,
+            "loops_all_hops_repeated": 20,
+            "distinct_addresses_in_loops": 37,
+            "addresses_with_code": 23,
+        },
+    }
+
+
+def _dossier_text(dossier: dict) -> str:
+    """The exact bytes that get hashed and published."""
+    return json.dumps(dossier, indent=2, ensure_ascii=False) + "\n"
+
+
+def _held_dossier(record: dict) -> str | None:
+    if record.get("dossier_text"):
+        return record["dossier_text"]
+    name = record.get("dossier_file")
+    if not name:
+        return None
+    try:
+        with open(os.path.join(DATA_DIR, name), encoding="utf-8") as handle:
+            return handle.read()
+    except OSError:
+        return None
+
+
+@app.get("/api/anchor")
+def anchor_config() -> dict:
+    return {
+        "chain": chain.CHAIN_NAME,
+        "chain_id": chain.CHAIN_ID,
+        "explorer": chain.EXPLORER,
+        "signer_configured": chain.signer_configured(),
+    }
+
+
+@app.get("/api/rings/{ring_id}/anchor")
+def ring_anchors(ring_id: str) -> dict:
+    records = [
+        {k: v for k, v in record.items() if k not in ("dossier_text", "dossier_file")}
+        for record in _state["anchors"].get(ring_id, [])
+    ]
+    return {"ring_id": ring_id, "anchors": records}
+
+
+@app.post("/api/rings/{ring_id}/anchor")
+def anchor_ring(ring_id: str) -> dict:
+    """Build the dossier, hash it, and write that hash to the chain."""
+    if ring_id not in _state["by_id"]:
+        raise HTTPException(status_code=404, detail=f"Ring {ring_id} is not in the radar")
+    text = _dossier_text(_dossier(ring_id))
+    digest = chain.digest_of(text)
+    payload = chain.payload_for(ring_id, digest)
+    record = {
+        "ring_id": ring_id,
+        "digest": digest,
+        "payload": payload,
+        "how": "written by the console",
+        "at": datetime.now(chain.IST).isoformat(timespec="seconds"),
+        "tx_hash": None,
+        "status": "unsigned",
+        "dossier_text": text,
+    }
+    if chain.signer_configured():
+        try:
+            sent = chain.send_anchor(payload)
+        except chain.ChainError as exc:
+            record["status"] = "failed"
+            record["error"] = str(exc)
+            return {"status": "failed", "error": str(exc), "prepared": {
+                "ring_id": ring_id, "digest": digest, "payload": payload}}
+        record.update(
+            tx_hash=sent["tx_hash"],
+            from_address=sent["from"],
+            explorer=sent["explorer"],
+            status="anchored",
+        )
+        _state["anchors"].setdefault(ring_id, []).insert(0, record)
+        _audit("system", "dossier.anchored", ring_id,
+               f"dossier {digest[:16]} written to {sent['tx_hash'][:18]}")
+        return {"status": "anchored", "anchor": {
+            k: v for k, v in record.items() if k != "dossier_text"}}
+    return {"status": "unsigned", "prepared": {
+        "ring_id": ring_id, "digest": digest, "payload": payload}}
+
+
+@app.get("/api/rings/{ring_id}/anchor/verify")
+def verify_ring_anchor(ring_id: str, tx: str | None = None) -> dict:
+    """Read the transaction back and check it against the copy we hold."""
+    records = _state["anchors"].get(ring_id, [])
+    record = next((r for r in records if tx and r.get("tx_hash") == tx), records[0] if records else None)
+    if record is None:
+        raise HTTPException(status_code=404, detail=f"No anchor on file for {ring_id}")
+    held = _held_dossier(record)
+    if held is None:
+        raise HTTPException(status_code=500, detail="The dossier this anchor points at is not on this host")
+    try:
+        onchain = chain.read_tx(record["tx_hash"])
+        parsed = chain.parse_payload(onchain["payload"])
+    except chain.ChainError as exc:
+        return {"checked": True, "match": None, "error": str(exc), "tx_hash": record["tx_hash"]}
+    local = chain.digest_of(held)
+    return {
+        "checked": True,
+        "match": local == parsed["digest"],
+        "onchain_digest": parsed["digest"],
+        "local_digest": local,
+        "block": onchain["block"],
+        "chain_status": onchain["status"],
+        "from": onchain["from"],
+        "stamped_at": parsed["stamped_at"],
+        "tx_hash": record["tx_hash"],
+        "explorer": onchain["explorer"],
+    }
+
+
+class VerifyRequest(BaseModel):
+    tx_hash: str = Field(min_length=10, max_length=80)
+    dossier: str = Field(min_length=2, max_length=200_000)
+
+
+@app.post("/api/verify")
+def verify_copy(payload: VerifyRequest) -> dict:
+    """Anyone holding a copy of a dossier can check it against a transaction."""
+    try:
+        onchain = chain.read_tx(payload.tx_hash.strip())
+        parsed = chain.parse_payload(onchain["payload"])
+    except chain.ChainError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    local = chain.digest_of(payload.dossier)
+    return {
+        "match": local == parsed["digest"],
+        "onchain_digest": parsed["digest"],
+        "local_digest": local,
+        "tx_hash": payload.tx_hash.strip(),
+        "block": onchain["block"],
+        "from": onchain["from"],
+        "explorer": onchain["explorer"],
+    }
+
+
 @app.get("/api/health")
 def health() -> dict:
     return {"status": "ok", "dataset": "synthetic", "rings": len(_state.get("rings", []))}
@@ -89,10 +304,19 @@ def list_rings() -> dict:
     rings = _state["rings"]
     return {
         "as_of": AS_OF.isoformat(),
+        "scanned_at": _state.get("scanned_at"),
         "count": len(rings),
         "rings": [_ring_summary(r) for r in rings],
         "takedowns": _state["takedowns"],
     }
+
+
+@app.post("/api/rescan")
+def rescan() -> dict:
+    """Re-run detection now and return the fresh radar with its new scan time."""
+    with _lock:
+        _detect()
+    return list_rings()
 
 
 @app.get("/api/rings/{ring_id}")
@@ -244,3 +468,4 @@ app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 @app.get("/")
 def index() -> FileResponse:
     return FileResponse(f"{STATIC_DIR}/index.html")
+
