@@ -9,6 +9,7 @@ call stops the run instead of quietly leaving a hole in the slice.
 """
 import collections
 import json
+import os
 import sys
 import time
 import urllib.request
@@ -59,15 +60,15 @@ def main():
     self_transfers = 0
     kept = 0
     for entry in logs:
-        topics = entry["topics"]
+        topics = entry.get("topics") or []
         if len(topics) < 3:
-            continue
+            raise SystemExit("a log came back without both addresses: nothing written")
         source = "0x" + topics[1][-40:]
         target = "0x" + topics[2][-40:]
         try:
             value = int(entry["data"], 16)
         except (TypeError, ValueError):
-            continue
+            raise SystemExit("a log came back with an unreadable amount: nothing written")
         if source == target:
             self_transfers += 1
             continue
@@ -80,13 +81,17 @@ def main():
     print("logs", len(logs), "self transfers", self_transfers,
           "transfers at or above the floor", kept,
           "edges", len(counts), "addresses", len({a for e in counts for a in e}))
-    json.dump(
-        {"tip": end, "blocks": end - start + 1, "floor": "per transfer",
-         "floor_usdc": FLOOR_USDC, "logs": len(logs), "self_transfers": self_transfers,
-         "transfers_kept": kept,
-         "edges": [[u, v, c, str(amounts[(u, v)])] for (u, v), c in counts.items()]},
-        open("edges.json", "w"),
-    )
+    # Write to a temporary file and swap it in, so a failed run can never leave
+    # a half-written slice behind for find_loops.py to read as if it were real.
+    with open("edges.json.tmp", "w") as handle:
+        json.dump(
+            {"tip": end, "blocks": end - start + 1, "floor": "per transfer",
+             "floor_usdc": FLOOR_USDC, "logs": len(logs), "self_transfers": self_transfers,
+             "transfers_kept": kept,
+             "edges": [[u, v, c, str(amounts[(u, v)])] for (u, v), c in counts.items()]},
+            handle,
+        )
+    os.replace("edges.json.tmp", "edges.json")
 
 
 if __name__ == "__main__":
