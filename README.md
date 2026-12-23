@@ -45,10 +45,10 @@ transaction. It is kept as its own dated fact, not as evidence of the code above
 **Polygon read.** 1,001 blocks of native USDC, about 33 minutes of chain time:
 15,221 Transfer logs. Applying the 285 USDC floor to each transfer, as the engine
 does, leaves 1,157 transfers over 731 edges. From those there are 55 candidate
-loops of 3 to 9 accounts, and **one** in which every hop repeated. That one runs
-through `0xdc5634cb…`, which PolygonScan labels DTR: Treasury, so it is routing
-through named infrastructure, not a ring of cooperating accounts. **No loop in
-this slice survives as unexplained.**
+loops of 3 to 9 accounts, and **one** in which every hop repeated. It includes
+`0xdc5634cb…`, which PolygonScan labels DTR: Treasury. The label does not explain
+the loop, the other two addresses are unidentified, and we have not yet checked
+that its transfers run in time order.
 
 An earlier version of this run applied the floor to the total each pair moved
 rather than to each transfer, which reported 20 repeated loops. That was wrong,
