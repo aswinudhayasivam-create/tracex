@@ -33,27 +33,30 @@ The one loop is `0xdc5634cb…09ac6d78e2` → `0x64cc17dd…73a25d539` →
 ## What the labels say
 
 `0xdc5634cb…` carries a public name tag on PolygonScan, read on 23 December
-2026: **DTR: Treasury**. So the only repeated loop in this slice runs through a
-named treasury address. It is marked `explained_by_routing` in `loops.json`.
+2026: **DTR: Treasury**. A treasury is somebody's own account, not shared
+infrastructure like a router or a bridge, so the label says who is in the loop
+and not why it repeats. The other two addresses are unidentified.
 
-**No loop in this slice survives as unexplained.** That is the honest result and
-it is a smaller result than the one this directory first published.
+**One loop remains, and we have not explained it.** That is a smaller result than
+the one this directory first published.
 
 ## What this does not show
 
-**The repeat rule here is not the engine's rule.** `find_loops.py` counts repeats
-on the aggregated edges, with no time ordering, because this slice carries no
-transfer timestamps. The engine's `ordered_passes` rebuilds each trip round the
-circle in time order inside a 24-hour window. So the one loop below is a loop by
-the looser rule; whether it would survive the engine's rule is not tested here.
-That is the next thing to fix, and it needs a slice with timestamps.
+**Time order has not been checked in this result.** The committed `loops.json`
+counts repeats without asking which transfer came first. The scripts now keep
+each transfer's block number and log index and apply the engine's own
+`ordered_passes`, so the next run will answer it in `loops_in_time_order`. The
+answer may be zero.
+
+**The first run read 15,210 logs and this one read 15,221** over the same block
+range. We do not know why, beyond noting that the first script carried on when a
+request failed.
 
 These are loops, not laundering, and nothing here has been scored. A slice of
 1,001 blocks is a small window: a ring that spans a longer period will not appear
 in it, and one that repeats more slowly than these blocks allow will not either.
-Two of the engine's eight checks need transfer timestamps and account ages that
-this slice does not carry, so the real loops are not scored at all rather than
-scored on partial data.
+The loop is not scored: some of the eight checks need rupee amounts or account
+ages, which this slice does not carry.
 
 ## Reproducing it
 
