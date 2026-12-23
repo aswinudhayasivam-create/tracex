@@ -1,0 +1,27 @@
+{
+  "0x0000000000000000000000000000000000000000": {
+    "name": "Zero address",
+    "source": "mints and burns are recorded here; no contract code",
+    "kind": "mint_burn"
+  },
+  "0x67366782805870060151383f4bbff9dab53e5cd6": {
+    "name": "Uniswap V4: Pool Manager",
+    "source": "PolygonScan public name tag, read 23 Dec 2026",
+    "kind": "router"
+  },
+  "0x3c4829196bfadff4394726b45159aeaac6fcd41c": {
+    "name": "OKX Labs: DEX Router",
+    "source": "PolygonScan public name tag, read 23 Dec 2026",
+    "kind": "router"
+  },
+  "0xdc5634cb1a95d0d2bbd4600b79dab709ac6d78e2": {
+    "name": "DTR: Treasury",
+    "source": "PolygonScan public name tag, read 23 Dec 2026",
+    "kind": "treasury"
+  },
+  "0xfd78ee919681417d192449715b2594ab58f5d002": {
+    "name": "Circle CCTP: Token Minter V2",
+    "source": "PolygonScan public name tag, read 23 Dec 2026",
+    "kind": "bridge"
+  }
+}
