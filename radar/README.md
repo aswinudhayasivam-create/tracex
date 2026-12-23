@@ -61,3 +61,11 @@ API: `/api/rings`, `/api/rings/{id}`, `/api/rings/{id}/takedown`, `/api/rings/{i
 To write anchors, set `TRACEX_ANCHOR_KEY`, `TRACEX_SUPERVISOR_CODE` and `TRACEX_SIGNERS` on the host. Without them the console runs and checks anchors but writes nothing.
 
 Tests: `pip install pytest httpx`, then `python -m pytest tests` from this folder.
+
+## Upgrades: chain view, bot rules, deposit check, venue outcomes
+
+- `app/usdc.py` saves a block range of USDC transfers to `data/polygon_slice.json`. `/chain` shows the loops in it.
+- `app/triage.py` gives each chain loop a reason, and never says "Freeze now" about one. On the synthetic bank it caps loops that run like a bot at "Review".
+- `app/loops.py` checks one depositing wallet. If time runs out it says how long a loop it covered.
+- `app/attest.py` lets test wallets sign outcomes against a dossier hash on Sepolia.
+- `bench/amlworld.py` and `bench/timing.py` measure accuracy and speed.
