@@ -62,10 +62,13 @@ To write anchors, set `TRACEX_ANCHOR_KEY`, `TRACEX_SUPERVISOR_CODE` and `TRACEX_
 
 Tests: `pip install pytest httpx`, then `python -m pytest tests` from this folder.
 
-## Upgrades: chain view, bot rules, deposit check, venue outcomes
+## Upgrades: chain view, deposit check, venue outcomes
 
-- `app/usdc.py` saves a block range of USDC transfers to `data/polygon_slice.json`. `/chain` shows the loops in it.
-- `app/triage.py` gives each chain loop a reason, and never says "Freeze now" about one. On the synthetic bank it caps loops that run like a bot at "Review".
-- `app/loops.py` checks one depositing wallet. If time runs out it says how long a loop it covered.
-- `app/attest.py` lets test wallets sign outcomes against a dossier hash on Sepolia.
-- `bench/amlworld.py` and `bench/timing.py` measure accuracy and speed.
+None of this is deployed. Read `UPGRADES.md` at the repo root before relying on any of it.
+
+- `app/usdc.py` saves a block range of USDC transfers to `data/polygon_slice.json`. `/chain` shows the loops in it. It has never fetched a live slice, so `/chain` and `/api/deposit` return 404 until someone runs it against a Polygon RPC.
+- `app/triage.py` gives each chain loop a reason and scores it for the console. It never says "Freeze now" about a chain loop.
+- `app/loops.py` checks one depositing wallet. If time runs out, or if busy accounts are skipped, the answer is marked incomplete and the console says so. It is not an all-clear.
+- `app/attest.py` lets test wallets sign outcomes against a dossier hash on Sepolia. It has never been run from a funded wallet, and its test checks the calldata selector only.
+- `bench/timing.py` runs and prints what it measured. `bench/amlworld.py` has no data in the repo and cannot produce an honest figure as shipped.
+- Known gaps, unfixed: attestation is decoded but not verified, signing is ungoverned, the chain ID is not asserted, the deposit endpoint is unauthenticated, and the USDC reader trusts the RPC. `UPGRADES.md` lists them.
