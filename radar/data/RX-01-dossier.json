@@ -1,0 +1,46 @@
+{
+  "product": "Trace X ring radar",
+  "version": 1,
+  "dossier_id": "RX-01",
+  "generated_at": "2026-12-23T21:35:00+05:30",
+  "dataset": "generated synthetic bank, 440 accounts, 2600 transfers, 3 planted rings",
+  "ring": {
+    "accounts": 5,
+    "accounts_detail": [
+      {"id": "AX-1421", "role": "entry", "ring_in": 228000, "ring_out": 276000, "call": "verify holder"},
+      {"id": "AX-1422", "role": "relay", "ring_in": 276000, "ring_out": 264000, "call": "escalate to fraud cell"},
+      {"id": "AX-1423", "role": "relay", "ring_in": 264000, "ring_out": 252000, "call": "escalate to fraud cell"},
+      {"id": "AX-1424", "role": "relay", "ring_in": 252000, "ring_out": 240000, "call": "escalate to fraud cell"},
+      {"id": "AX-1425", "role": "cash-out", "ring_in": 240000, "ring_out": 228000, "call": "hold request"}
+    ],
+    "passes": 3,
+    "window_minutes": 31,
+    "per_pass_inr": 420000,
+    "moved_total_inr": 1260000,
+    "score": 83,
+    "tier": "freeze now",
+    "checks_fired": [
+      {"check": "circle closes inside a day", "points": 20},
+      {"check": "members pass on 85% or more", "points": 18},
+      {"check": "most members opened in last four months", "points": 15},
+      {"check": "same circle runs three times or more", "points": 12},
+      {"check": "each hop smaller than the last", "points": 10},
+      {"check": "five or more accounts", "points": 8}
+    ],
+    "checks_missed": [
+      {"check": "hops are round numbers", "points": 7},
+      {"check": "more than ten lakh in one pass", "points": 10}
+    ]
+  },
+  "real_data_test": {
+    "chain": "polygon",
+    "token": "native USDC",
+    "blocks": 1000,
+    "transfers": 15210,
+    "threshold_usdc": 285,
+    "candidate_loops": 93,
+    "loops_all_hops_repeated": 20,
+    "distinct_addresses_in_loops": 37,
+    "addresses_with_code": 23
+  }
+}
