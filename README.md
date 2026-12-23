@@ -1,4 +1,34 @@
-# Trace X
+# Trace X — ring radar
+
+**Live console: https://tracex-radar.onrender.com**
+
+Trace X reads a bank's whole transaction graph and finds loops: circles of
+accounts that keep passing money around until it returns to where it started.
+A loop only counts as a ring if every hop in it has run at least twice — a
+path that closes once is ordinary business, a circle that repeats is a process.
+
+Each ring is scored out of 100 by eight written checks, each with its points
+and the number that fired or missed; nothing is hidden behind a model. Every
+account in the circle gets a role — entry, relay, or cash-out — and a proposed
+action matched to that role. The console then builds a takedown plan for the
+ring: the freezes it asks for, the legal basis, who proposed it, and a
+supervisor's signature. The proposer cannot sign their own plan.
+
+The ring radar lives in [`radar/`](radar/) (Python, FastAPI, NetworkX,
+server-rendered console, no database; see [`radar/README.md`](radar/README.md)
+for how rings are found and scored). Run it with:
+
+```bash
+cd radar
+pip install -r requirements.txt
+python run.py
+```
+
+> **Also in this repo: the trail app.** Everything below describes a separate,
+> earlier product that shares this repository — a tool that traces one reported
+> scam payment forward. It is not the ring radar above.
+
+## The trail app
 
 Trace a reported scam payment, score every account on the trail, and act in proportion.
 
