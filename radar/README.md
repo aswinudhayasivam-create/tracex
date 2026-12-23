@@ -31,7 +31,7 @@ Eight checks, each with fixed points. The score is the sum of what fired, out of
 | 15 | Most members opened in the last four months (60% or more) |
 | 12 | The same circle runs three times or more |
 | 10 | Each hop is smaller than the one before, by up to 15% |
-| 10 | More than ten lakh moved around the circle in one pass |
+| 10 | The hops of one pass add up to more than ten lakh |
 | 8 | Five or more accounts in the circle |
 | 7 | Hops are round numbers |
 
