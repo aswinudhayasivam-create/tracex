@@ -379,8 +379,8 @@ def _score_ring(bank: Bank, members: list[str], hops: list[tuple], hops_all: lis
         f"{len(roundish)} of {len(hops)} hops are exact multiples of 10,000")
 
     # 8. Volume large enough to matter.
-    add("volume", "More than ten lakh moved around the circle", 10, total_moved >= 1_000_000,
-        f"{_money(total_moved)} moved in one pass")
+    add("volume", "The hops add up to more than ten lakh", 10, total_moved >= 1_000_000,
+        f"the hops of one pass add up to {_money(total_moved)}")
 
     return checks
 
