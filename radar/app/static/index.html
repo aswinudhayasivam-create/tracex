@@ -137,6 +137,9 @@
   .banner{font-family:var(--mono);font-size:10px;line-height:1.45;padding:7px 9px;margin-top:9px;border-left:2px solid var(--line);background:rgba(20,35,29,.03);color:var(--ink-soft)}
   .banner.ok{border-color:var(--moss);color:var(--moss)}
   .banner.bad{border-color:var(--terra);color:var(--terra)}
+  .anchline{display:flex;align-items:center;gap:10px;margin-top:9px;font-family:var(--mono);font-size:10.5px;color:var(--ink-soft)}
+  .anchline a{color:var(--moss);text-decoration:none;border-bottom:1px solid rgba(31,75,58,.35)}
+  .anchline .linkbtn{margin-left:auto}
   .banner.info{border-color:var(--gold);color:var(--gold)}
   form.planform{display:grid;grid-template-columns:1fr 1fr;gap:7px 12px;margin-top:9px}
   form.planform .field{display:flex;flex-direction:column;gap:3px}
@@ -774,6 +777,21 @@ function renderTakedown(d, holds) {
       }
     } else if (t.status === "approved") {
       html += '<div class="banner ok">Signed off by ' + t.decided_by + ' at ' + when(t.decided_at) + '. The freezes can be executed.</div>';
+      const held = (t.anchor && t.anchor.status === "anchored") ? t.anchor : null;
+      if (held) {
+        const chk = state.anchorCheck;
+        const label = (chk && chk.match && chk.block)
+          ? "Sepolia block " + chk.block
+          : String(held.tx_hash).slice(0, 14) + "\u2026";
+        html += '<div class="anchline"><span class="lab">Anchored</span>' +
+          '<a href="' + held.explorer + '" target="_blank" rel="noopener">' + label + '</a>' +
+          '<button class="linkbtn" id="verifySignoff" type="button">Verify</button></div>';
+        if (chk && chk.match && chk.block) {
+          html += '<div class="banner ok">This dossier still hashes to what the transaction carries.</div>';
+        } else if (chk && chk.match === false) {
+          html += '<div class="banner bad">' + chk.text + '</div>';
+        }
+      }
     } else {
       html += '<div class="banner bad">Rejected by ' + t.decided_by + ' at ' + when(t.decided_at) + '.</div>';
     }
@@ -785,6 +803,8 @@ function renderTakedown(d, holds) {
   if (ok) ok.addEventListener("click", () => decide(s.ring_id, "approve", box));
   const no = document.getElementById("rejectPlan");
   if (no) no.addEventListener("click", () => decide(s.ring_id, "reject", box));
+  const vs = document.getElementById("verifySignoff");
+  if (vs) vs.addEventListener("click", () => verifyAnchor(s.ring_id, vs));
 }
 
 function openPlanForm(container, ringId) {
