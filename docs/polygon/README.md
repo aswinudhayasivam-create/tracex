@@ -42,11 +42,12 @@ the one this directory first published.
 
 ## What this does not show
 
-**Time order has not been checked in this result.** The committed `loops.json`
-counts repeats without asking which transfer came first. The scripts now keep
-each transfer's block number and log index and apply the engine's own
-`ordered_passes`, so the next run will answer it in `loops_in_time_order`. The
-answer may be zero.
+**Time order is checked, and the loop survives it.** The scripts keep each
+transfer's block number and log index and apply the engine's own
+`ordered_passes`, with the block number as the clock. Re-run on 24 December 2026
+over the same range, `loops_in_time_order` is **1**: the loop runs forward three
+times. So it is not an artefact of ignoring when each transfer happened. It is a
+real loop, and it is still unexplained.
 
 **The first run read 15,210 logs and this one read 15,221** over the same block
 range. We do not know why, beyond noting that the first script carried on when a
