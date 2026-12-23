@@ -12,9 +12,12 @@
   "logs": 15221,
   "self_transfers_dropped": 8,
   "transfers_kept": 1157,
+  "edges_before_dropping_zero_address": 744,
+  "addresses_in_slice": 713,
   "edges_kept": 731,
   "candidate_loops": 55,
   "loops_every_hop_repeated": 1,
+  "loops_in_time_order": 1,
   "addresses_in_loops": 3,
   "addresses_with_code": 1,
   "loops": [
@@ -26,6 +29,7 @@
       ],
       "length": 3,
       "min_repeat": 3,
+      "ordered_passes": 3,
       "members_with_code": 1,
       "index": 1
     }
@@ -76,6 +80,7 @@
         ],
         "length": 3,
         "min_repeat": 3,
+        "ordered_passes": 3,
         "members_with_code": 1,
         "index": 1,
         "labelled_members": [
