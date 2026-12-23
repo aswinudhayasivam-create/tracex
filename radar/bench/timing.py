@@ -27,8 +27,8 @@ def made_up(count, rng):
 
 
 def main():
-    print("| Transfers | Build index | Typical check | Slowest of 200 | Finished, all lengths | Finished, up to 4 accounts | Planted loop found |")
-    print("|---|---|---|---|---|---|---|")
+    print("| Transfers | Build index | Typical check | Slowest checked | Wallets checked | Finished, all lengths | Finished, up to 4 accounts | Planted loop found |")
+    print("|---|---|---|---|---|---|---|---|")
     for count in (10_000, 100_000, 1_000_000):
         rng = random.Random(7)
         moves = made_up(count, rng)
@@ -45,7 +45,7 @@ def main():
             short += to >= 4
         ok = len(loops_through(index, "ring2", 43200)["loops"]) == 1
         print(f"| {count:,} | {build:.2f} s | {statistics.median(took) * 1000:.1f} ms "
-              f"| {max(took) * 1000:.0f} ms | {full} of {len(took)} | {short} of {len(took)} | {'yes' if ok else 'NO'} |", flush=True)
+              f"| {max(took) * 1000:.0f} ms | {len(took)} | {full} of {len(took)} | {short} of {len(took)} | {'yes' if ok else 'NO'} |", flush=True)
 
 
 if __name__ == "__main__":
