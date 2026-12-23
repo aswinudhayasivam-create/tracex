@@ -11,7 +11,12 @@ DATABASE_URL = os.environ.get(
     f"sqlite:///{(DATA_DIR / 'traceguard.db').as_posix()}",
 )
 
-JWT_SECRET = os.environ.get("TRACEGUARD_JWT_SECRET", "dev-only-secret-change-me")
+JWT_SECRET = os.environ.get("TRACEGUARD_JWT_SECRET")
+if not JWT_SECRET:
+    raise RuntimeError(
+        "TRACEGUARD_JWT_SECRET is not set. Set it to a long random string "
+        "before starting Trace X; there is no default secret."
+    )
 JWT_ALGORITHM = "HS256"
 TOKEN_TTL_MINUTES = 480
 
