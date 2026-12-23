@@ -2,7 +2,7 @@
 
 **Live console: https://tracex-radar.onrender.com**
 
-Trace X reads a bank's whole transaction graph and finds loops: circles of
+Trace X reads a transaction graph and finds loops: circles of
 accounts that keep passing money around until it returns to where it started.
 A loop only counts as a ring if every hop in it has run at least twice — a
 path that closes once is ordinary business, a circle that repeats is a process.
