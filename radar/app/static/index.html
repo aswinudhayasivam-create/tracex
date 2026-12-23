@@ -346,6 +346,12 @@ const svgEl = (tag, attrs) => {
   for (const k in attrs) n.setAttribute(k, attrs[k]);
   return n;
 };
+/* Anything a visitor typed goes through this before it reaches the page. */
+function esc(v) {
+  return String(v == null ? "" : v).replace(/[&<>"']/g,
+    c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+}
+
 async function api(path, options) {
   const res = await fetch(path, { headers:{ "Content-Type":"application/json" }, ...options });
   const text = await res.text();
@@ -661,7 +667,7 @@ function renderDossier() {
     ((state.anchors || []).length ? "written" : "not written") + '</span></div><div class="takedown" id="anchorBox"></div></div>';
   html += '<div class="actline"><span class="lab">Activity</span><span>' +
     (state.audit.length
-      ? state.audit.slice(0,2).map(a => a.actor + ' ' + a.action + ' \u00B7 ' + a.ring_id + ' \u00B7 ' + clock(a.ts)).join('  /  ')
+      ? state.audit.slice(0,2).map(a => esc(a.actor) + ' ' + esc(a.action) + ' \u00B7 ' + a.ring_id + ' \u00B7 ' + clock(a.ts)).join('  /  ')
       : 'Nothing recorded in this session yet.') + '</span></div>';
 
   box.innerHTML = html;
@@ -695,10 +701,11 @@ function renderAnchor(d) {
         String(top.tx_hash).slice(0, 12) + "\u2026</a></b></li>" +
       "<li><span>Written</span><b>" + top.how + "</b></li></ul>" +
       '<div class="actions"><button class="btn" id="verifyAnchor" type="button">Check this copy</button>' +
+      '<a class="btn" href="/api/rings/' + d.summary.ring_id + '/dossier?tx=' + top.tx_hash + '">Download the dossier</a>' +
       ((cfg.signer_configured && state.role === "supervisor") ? '<button class="btn primary" id="doAnchor" type="button">Anchor again</button>' : "") +
       "</div>";
     if (state.anchorCheck) {
-      html += '<div class="banner ' + (state.anchorCheck.match ? "ok" : "bad") + '">' + state.anchorCheck.text + "</div>";
+      html += '<div class="banner ' + (state.anchorCheck.match ? "ok" : "bad") + '">' + esc(state.anchorCheck.text) + "</div>";
     }
   }
   box.innerHTML = html;
@@ -712,7 +719,7 @@ async function anchorNow(ringId, btn) {
   btn.disabled = true;
   btn.textContent = "Writing to the chain";
   try {
-    const out = await api("/api/rings/" + ringId + "/anchor", { method:"POST", body: JSON.stringify({ actor: state.role }) });
+    const out = await api("/api/rings/" + ringId + "/anchor", { method:"POST", body: JSON.stringify({ code: window.prompt("Supervisor code") || "" }) });
     if (out.status === "anchored") {
       const list = await api("/api/rings/" + ringId + "/anchor");
       state.anchors = list.anchors || [];
@@ -736,13 +743,12 @@ async function verifyAnchor(ringId, btn) {
   try {
     const out = await api("/api/rings/" + ringId + "/anchor/verify");
     if (out.match === null) {
-      state.anchorCheck = { match: false, text: "Could not read the chain: " + (out.error || "unknown error") };
+      state.anchorCheck = { match: false, text: out.reason || ("Could not read the chain: " + (out.error || "unknown error")) };
     } else if (out.match) {
       state.anchorCheck = { match: true, text: "The copy held here hashes to " + String(out.local_digest).slice(0, 16) +
         "\u2026, the same hash the transaction carries. Block " + out.block + ", status " + out.chain_status + "." };
     } else {
-      state.anchorCheck = { match: false, text: "The copy hashes to " + String(out.local_digest).slice(0, 16) +
-        "\u2026 but the transaction carries " + String(out.onchain_digest).slice(0, 16) + "\u2026. The file has changed since it was anchored." };
+      state.anchorCheck = { match: false, text: out.reason };
     }
   } catch (err) {
     state.anchorCheck = { match: false, text: "Could not read the chain: " + err.message };
@@ -761,16 +767,16 @@ function renderTakedown(d, holds) {
 
   if (!t) {
     html += '<p>Freeze ' + holds + ' cash-out ' + (holds === 1 ? "account" : "accounts") + ', escalate ' + escalates +
-      ', verify ' + verifies + '. A freeze needs a legal basis and a supervisor\u2019s signature.</p>' +
+      ', verify ' + verifies + '. A freeze needs a legal basis and a supervisor\u2019s sign-off.</p>' +
       '<div class="actions"><button class="btn primary" id="buildPlan" type="button">Build the plan</button></div>';
   } else {
     html += '<ul class="planlist">' +
       '<li><span>Accounts in the plan</span><b>' + t.accounts + '</b></li>' +
       '<li><span>Freezes requested</span><b>' + t.holds + '</b></li>' +
-      '<li><span>Legal basis</span><b>' + t.legal_basis + '</b></li>' +
-      '<li><span>Proposed by</span><b>' + t.requested_by + '</b></li></ul>';
+      '<li><span>Legal basis</span><b>' + esc(t.legal_basis) + '</b></li>' +
+      '<li><span>Proposed by</span><b>' + esc(t.requested_by) + '</b></li></ul>';
     if (t.status === "pending_approval") {
-      html += '<div class="banner info">Waiting for a supervisor\u2019s signature. Proposed by ' + t.requested_by + '.</div>';
+      html += '<div class="banner info">Waiting for a supervisor\u2019s sign-off. Proposed by ' + esc(t.requested_by) + '.</div>';
       if (state.role === "supervisor") {
         html += '<div class="actions"><button class="btn primary" id="approvePlan" type="button">Sign off the plan</button>' +
           '<button class="btn danger" id="rejectPlan" type="button">Reject</button></div>';
@@ -778,7 +784,7 @@ function renderTakedown(d, holds) {
         html += '<p>Switch to Supervisor in the header to sign this off. The proposer cannot sign their own plan.</p>';
       }
     } else if (t.status === "approved") {
-      html += '<div class="banner ok">Signed off by ' + t.decided_by + ' at ' + when(t.decided_at) + '. The freezes can be executed.</div>';
+      html += '<div class="banner ok">Signed off by ' + esc(t.decided_by) + ' at ' + when(t.decided_at) + '. Nothing is sent to a bank or venue.</div>';
       const held = (t.anchor && t.anchor.status === "anchored") ? t.anchor : null;
       if (held) {
         const chk = state.anchorCheck;
@@ -791,11 +797,11 @@ function renderTakedown(d, holds) {
         if (chk && chk.match && chk.block) {
           html += '<div class="banner ok">This dossier still hashes to what the transaction carries.</div>';
         } else if (chk && chk.match === false) {
-          html += '<div class="banner bad">' + chk.text + '</div>';
+          html += '<div class="banner bad">' + esc(chk.text) + '</div>';
         }
       }
     } else {
-      html += '<div class="banner bad">Rejected by ' + t.decided_by + ' at ' + when(t.decided_at) + '.</div>';
+      html += '<div class="banner bad">Rejected by ' + esc(t.decided_by) + ' at ' + when(t.decided_at) + '.</div>';
     }
   }
   box.innerHTML = html;
@@ -851,7 +857,13 @@ function openPlanForm(container, ringId) {
 
 async function decide(ringId, action, container) {
   try {
-    await api("/api/rings/" + ringId + "/" + action, { method:"POST", body: JSON.stringify({ actor: state.role, note: "" }) });
+    let code = "";
+    if (action === "approve" && (state.anchorCfg || {}).signer_configured) {
+      const typed = window.prompt("Supervisor code to write this to the chain. Leave blank to sign off without writing.");
+      if (typed === null) return;
+      code = typed;
+    }
+    await api("/api/rings/" + ringId + "/" + action, { method:"POST", body: JSON.stringify({ actor: state.role, note: "", code: code }) });
     await refresh();
   } catch (err) {
     const b = document.createElement("div");
