@@ -1,9 +1,11 @@
 """Find repeated loops in a slice of Polygon USDC transfers.
 
-Reads edges.json (written by fetch_transfers.py), keeps transfers at or above a
-floor, and reports the simple cycles of 3 to 9 accounts in which every hop ran
-at least twice. Also records whether each address in those loops carries
-contract code. A repeated loop is a repeated loop, not a claim about laundering.
+Reads edges.json (written by fetch_transfers.py, floor already applied per
+transfer), and reports the simple cycles of 3 to 9 accounts in which every hop
+ran at least twice. The zero address is dropped, because a mint or a burn is not
+a counterparty. A failed contract-code lookup stops the run rather than guessing.
+
+A repeated loop is a repeated loop, not a claim about laundering.
 """
 import collections
 import json
@@ -12,13 +14,13 @@ import urllib.request
 import networkx as nx
 
 RPC = "https://polygon-bor-rpc.publicnode.com"
-FLOOR_USDC = 285
 MAX_LEN = 9
 ZERO = "0x" + "0" * 40
 
 
 def rpc(method, params, tries=3):
     body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": method, "params": params}).encode()
+    last = None
     for _ in range(tries):
         try:
             req = urllib.request.Request(RPC, data=body, headers={"content-type": "application/json"})
@@ -26,15 +28,15 @@ def rpc(method, params, tries=3):
                 out = json.loads(res.read())
             if "result" in out:
                 return out["result"]
-        except Exception:
-            pass
-    return None
+            last = out.get("error")
+        except Exception as exc:
+            last = exc
+    raise SystemExit("node call failed (%s): nothing written" % (last,))
 
 
 def main():
     data = json.load(open("edges.json"))
-    floor = FLOOR_USDC * 10**6
-    edges = [(u, v, c) for u, v, c, a in data["edges"] if int(a) >= floor]
+    edges = [(u, v, c) for u, v, c, _ in data["edges"] if u != ZERO and v != ZERO]
 
     graph = nx.DiGraph()
     counts = collections.Counter()
@@ -55,17 +57,20 @@ def main():
     addresses = sorted({a for c in loops for a in c})
     kind = {}
     for a in addresses:
-        if a == ZERO:
-            kind[a] = "zero_address"
-            continue
-        code = rpc("eth_getCode", [a, "latest"]) or "0x"
+        code = rpc("eth_getCode", [a, "latest"])
+        if code is None:
+            raise SystemExit("could not read the code at %s: nothing written" % a)
         kind[a] = "contract" if code != "0x" else "eoa"
 
     out = {
         "chain": "polygon",
         "token": "USDC (0x3c499c542cef5e3811e1192ce70d8cc03d5c3359)",
         "blocks": {"count": data["blocks"], "tip_at_run": data["tip"]},
-        "floor_usdc": FLOOR_USDC,
+        "floor_usdc": data.get("floor_usdc", 285),
+        "floor_applied_to": "each transfer",
+        "logs": data.get("logs"),
+        "self_transfers_dropped": data.get("self_transfers"),
+        "transfers_kept": data.get("transfers_kept"),
         "edges_kept": len(edges),
         "candidate_loops": len(candidates),
         "loops_every_hop_repeated": len(loops),
