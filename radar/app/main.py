@@ -99,7 +99,8 @@ def _ring_summary(ring) -> dict:
         "tier_label": ring.tier_label,
         "member_count": len(ring.members),
         "repeats": ring.repeats,
-        "moved_per_pass": round(moved, 2),
+        "moved_per_pass": round(moved, 2),      # every hop added up
+        "largest_hop": round(max(h[2] for h in ring.hops), 2),
         "first_seen": first.isoformat(),
         "last_seen": last.isoformat(),
         "feeder_accounts": len(victims),
@@ -551,7 +552,7 @@ def method() -> dict:
             {"label": "Most members opened in the last four months", "points": 15},
             {"label": "The same circle runs three times or more", "points": 12},
             {"label": "Each hop is smaller than the one before", "points": 10},
-            {"label": "More than ten lakh moved around the circle", "points": 10},
+            {"label": "The hops add up to more than ten lakh", "points": 10},
             {"label": "Five or more accounts in the circle", "points": 8},
             {"label": "Hops are round numbers", "points": 7},
         ],
