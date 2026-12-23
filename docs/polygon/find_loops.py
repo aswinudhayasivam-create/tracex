@@ -9,6 +9,7 @@ A repeated loop is a repeated loop, not a claim about laundering.
 """
 import collections
 import json
+import os
 import urllib.request
 
 import networkx as nx
@@ -88,7 +89,9 @@ def main():
         "addresses": kind,
         "note": "A repeated loop is a repeated loop. These are not confirmed as laundering.",
     }
-    json.dump(out, open("loops.json", "w"), indent=2)
+    with open("loops.json.tmp", "w") as handle:
+        json.dump(out, handle, indent=2)
+    os.replace("loops.json.tmp", "loops.json")
     print("candidates", len(candidates), "repeated", len(loops),
           "addresses", len(addresses), "with code", out["addresses_with_code"],
           "edges", len(edges))
