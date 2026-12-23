@@ -59,6 +59,7 @@ def main():
     amounts = collections.Counter()
     self_transfers = 0
     kept = 0
+    moves = []
     for entry in logs:
         topics = entry.get("topics") or []
         if len(topics) < 3:
@@ -77,6 +78,8 @@ def main():
         kept += 1
         counts[(source, target)] += 1
         amounts[(source, target)] += value
+        # Block and log index say which transfer came first.
+        moves.append([source, target, str(value), int(entry["blockNumber"], 16), int(entry["logIndex"], 16)])
 
     print("logs", len(logs), "self transfers", self_transfers,
           "transfers at or above the floor", kept,
@@ -85,9 +88,11 @@ def main():
     # a half-written slice behind for find_loops.py to read as if it were real.
     with open("edges.json.tmp", "w") as handle:
         json.dump(
-            {"tip": end, "blocks": end - start + 1, "floor": "per transfer",
+            {"from": start, "to": end, "tip": end, "blocks": end - start + 1, "floor": "per transfer",
              "floor_usdc": FLOOR_USDC, "logs": len(logs), "self_transfers": self_transfers,
              "transfers_kept": kept,
+             "distinct_edges": len(counts), "distinct_addresses": len({a for e in counts for a in e}),
+             "moves": moves,
              "edges": [[u, v, c, str(amounts[(u, v)])] for (u, v), c in counts.items()]},
             handle,
         )
