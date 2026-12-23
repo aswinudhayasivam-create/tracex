@@ -16,6 +16,8 @@ from datetime import datetime, timedelta, timezone
 
 import networkx as nx
 
+from app.triage import runs_like_a_bot
+
 IST = timezone(timedelta(hours=5, minutes=30))
 WINDOW_START = datetime(2026, 11, 10, 0, 0, tzinfo=IST)
 WINDOW_END = datetime(2026, 12, 9, 23, 59, tzinfo=IST)
@@ -312,6 +314,9 @@ def _build_ring(bank: Bank, members: list[str], idx: int) -> Ring | None:
     checks = _score_ring(bank, members, hops, hops_all, repeats, total_moved)
     score = round(min(100.0, sum(c["points"] for c in checks if c["fired"])), 1)
     tier, tier_label = tier_for(score)
+    # The score stays as it is, but nothing that moves like software is frozen on sight.
+    if tier == "freeze" and runs_like_a_bot([p[0].ts.timestamp() / 60 for p in passes]):
+        tier, tier_label = "escalate", "Review: runs like a bot"
 
     return Ring(
         ring_id=f"RX-{idx:02d}",
