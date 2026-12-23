@@ -2,8 +2,10 @@
 
     python fetch_transfers.py 99555572 99556572
 
-Counts how often each address-to-address transfer happened, and the total
-amount moved on it. Self-transfers are dropped. Nothing is scored here.
+The floor is applied to each transfer, not to the total a pair moved: a
+thousand dust transfers that add up to 300 USDC are not one large transfer, and
+the engine applies its floor per transfer. Self-transfers are dropped. A failed
+call stops the run instead of quietly leaving a hole in the slice.
 """
 import collections
 import json
@@ -14,11 +16,13 @@ import urllib.request
 RPC = "https://polygon-bor-rpc.publicnode.com"
 USDC = "0x3c499c542cef5e3811e1192ce70d8cc03d5c3359"
 TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+FLOOR_USDC = 285
 CHUNK = 100
 
 
 def rpc(method, params, tries=3):
     body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": method, "params": params}).encode()
+    last = None
     for _ in range(tries):
         try:
             req = urllib.request.Request(RPC, data=body, headers={"content-type": "application/json"})
@@ -26,10 +30,11 @@ def rpc(method, params, tries=3):
                 out = json.loads(res.read())
             if "result" in out:
                 return out["result"]
-        except Exception:
-            pass
+            last = out.get("error")
+        except Exception as exc:
+            last = exc
         time.sleep(1)
-    return None
+    raise SystemExit("node call failed (%s): nothing written" % (last,))
 
 
 def main():
@@ -40,21 +45,19 @@ def main():
         start = end - 1000
     print("blocks", start, "to", end)
 
+    floor = FLOOR_USDC * 10**6
     logs = []
     block = start
     while block <= end:
         high = min(block + CHUNK - 1, end)
-        found = rpc("eth_getLogs", [{"fromBlock": hex(block), "toBlock": hex(high),
+        logs += rpc("eth_getLogs", [{"fromBlock": hex(block), "toBlock": hex(high),
                                      "address": USDC, "topics": [TRANSFER]}])
-        if found is None:
-            print("chunk failed at", block)
-        else:
-            logs += found
         block = high + 1
 
     counts = collections.Counter()
     amounts = collections.Counter()
     self_transfers = 0
+    kept = 0
     for entry in logs:
         topics = entry["topics"]
         if len(topics) < 3:
@@ -68,13 +71,19 @@ def main():
         if source == target:
             self_transfers += 1
             continue
+        if value < floor:
+            continue
+        kept += 1
         counts[(source, target)] += 1
         amounts[(source, target)] += value
 
     print("logs", len(logs), "self transfers", self_transfers,
+          "transfers at or above the floor", kept,
           "edges", len(counts), "addresses", len({a for e in counts for a in e}))
     json.dump(
-        {"tip": end, "blocks": end - start + 1,
+        {"tip": end, "blocks": end - start + 1, "floor": "per transfer",
+         "floor_usdc": FLOOR_USDC, "logs": len(logs), "self_transfers": self_transfers,
+         "transfers_kept": kept,
          "edges": [[u, v, c, str(amounts[(u, v)])] for (u, v), c in counts.items()]},
         open("edges.json", "w"),
     )
