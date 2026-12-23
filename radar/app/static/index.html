@@ -675,10 +675,13 @@ function renderAnchor(d) {
   if (!top) {
     html += "<p>Not anchored yet. The console hashes this dossier and writes the hash to " + chainName +
       ", so anyone holding a copy can prove it is unchanged.</p>";
+    const canWrite = cfg.signer_configured && state.role === "supervisor";
     html += '<div class="actions"><button class="btn primary" id="doAnchor" type="button"' +
-      (cfg.signer_configured ? "" : " disabled") + ">Write the hash to " + chainName + "</button></div>";
+      (canWrite ? "" : " disabled") + ">Write the hash to " + chainName + "</button></div>";
     if (!cfg.signer_configured) {
       html += "<p>No signer is configured on this host, so nothing can be written from here. Checking a copy still works.</p>";
+    } else if (state.role !== "supervisor") {
+      html += "<p>Switch to Supervisor in the header to write a dossier to the chain.</p>";
     }
   } else {
     html += '<ul class="planlist">' +
@@ -687,7 +690,7 @@ function renderAnchor(d) {
         String(top.tx_hash).slice(0, 12) + "\u2026</a></b></li>" +
       "<li><span>Written</span><b>" + top.how + "</b></li></ul>" +
       '<div class="actions"><button class="btn" id="verifyAnchor" type="button">Check this copy</button>' +
-      (cfg.signer_configured ? '<button class="btn primary" id="doAnchor" type="button">Anchor again</button>' : "") +
+      ((cfg.signer_configured && state.role === "supervisor") ? '<button class="btn primary" id="doAnchor" type="button">Anchor again</button>' : "") +
       "</div>";
     if (state.anchorCheck) {
       html += '<div class="banner ' + (state.anchorCheck.match ? "ok" : "bad") + '">' + state.anchorCheck.text + "</div>";
@@ -704,7 +707,7 @@ async function anchorNow(ringId, btn) {
   btn.disabled = true;
   btn.textContent = "Writing to the chain";
   try {
-    const out = await api("/api/rings/" + ringId + "/anchor", { method:"POST" });
+    const out = await api("/api/rings/" + ringId + "/anchor", { method:"POST", body: JSON.stringify({ actor: state.role }) });
     if (out.status === "anchored") {
       const list = await api("/api/rings/" + ringId + "/anchor");
       state.anchors = list.anchors || [];
