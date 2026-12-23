@@ -177,3 +177,29 @@ def test_judge_rejects_a_changed_file():
     verdict = app_main._judge(onchain(), {"digest": "b" * 64, "ring_id": "RX-01"}, "a" * 64, "RX-01")
     assert verdict["match"] is False
     assert "does not hash" in verdict["reason"]
+
+
+def test_summary_shows_the_largest_hop_beside_the_sum(client):
+    first = client.get("/api/rings").json()["rings"][0]
+    assert (first["largest_hop"], first["moved_per_pass"]) == (92000, 420000)
+
+
+def test_the_polygon_script_counts_only_forward_running_trips():
+    import importlib.util
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parents[2] / "docs" / "polygon" / "find_loops.py"
+    spec = importlib.util.spec_from_file_location("polygon_find_loops", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+
+    cycle = ["0xa", "0xb", "0xc"]
+    forward = []
+    for trip in range(3):
+        for i, account in enumerate(cycle):
+            forward.append([account, cycle[(i + 1) % 3], "100000000", 1000 + 10 * trip, i])
+    assert module.trips_in_time_order(cycle, forward) == 3
+
+    # The same three hops, but each one before the one it is supposed to follow.
+    backwards = [[a, cycle[(i + 1) % 3], "100000000", 1000 - i, i] for i, a in enumerate(cycle)]
+    assert module.trips_in_time_order(cycle, backwards) == 0
