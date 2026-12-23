@@ -282,7 +282,7 @@
       <section class="field" aria-label="Bank graph">
         <div class="fieldhead">
           <span class="lab" id="fieldHead">Bank graph &middot; reading</span>
-          <span class="lab">Ring depth 1&ndash;4 hops &middot; amounts per pass</span>
+          <span class="lab">Ring totals add up every hop</span>
         </div>
         <div class="canvas" id="canvas"></div>
         <div class="legend"><div class="chips" id="legend"></div>
@@ -559,7 +559,7 @@ function renderTape() {
   const d = state.detail;
   const members = orderedMembers(d);
   head.textContent = "Accounts in " + d.summary.ring_id;
-  meta.textContent = d.members.length + " accounts \u00B7 totals over " + d.summary.repeats + " passes \u00B7 transfers " + when(d.summary.first_seen) + " \u2192 " + clock(d.summary.last_seen);
+  meta.textContent = d.members.length + " accounts \u00B7 totals over " + d.summary.repeats + " passes \u00B7 first pass " + when(d.summary.first_seen) + " \u2192 " + clock(d.summary.last_seen);
   members.forEach((m) => {
     const tr = document.createElement("tr");
     tr.setAttribute("aria-selected", String(state.account === m.account_id));
@@ -637,17 +637,17 @@ function renderDossier() {
   html += '<div class="lab eyebrow">' + s.ring_id + ' \u00B7 ' + s.tier_label + '</div>';
   html += '<h2>A circle of ' + (words[n] || n) + ' accounts</h2>';
   html += '<p class="blurb">' + (words[n] || n).replace(/^./, c => c.toUpperCase()) +
-    ' accounts moved ' + shortMoney(s.moved_per_pass) + ' around the circle once in ' + windowTxt +
+    ' accounts passed up to ' + money(s.largest_hop) + ' from hand to hand, all the way round in ' + windowTxt +
     (share ? ', forwarding ' + share.detail.replace("average forwarded share ","") + ' of what they received' : '') +
     ', and ran the same circle ' + (s.repeats === 2 ? 'twice' : s.repeats + ' times') +
     '. ' + (cashOuts ? (cashOuts === 1 ? "One account cashes out" : (words[cashOuts] ? words[cashOuts].replace(/^./, c => c.toUpperCase()) : cashOuts) + " accounts cash out") + ' to accounts outside the ring.' : 'Nothing leaves the ring.') +
     '</p>';
-  html += '<div class="big"><span class="lab">Moved around the circle</span><div class="v">' + money(d.total_moved) +
+  html += '<div class="big"><span class="lab">Largest hop</span><div class="v">' + money(s.largest_hop) +
     '<small>' + s.repeats + ' passes</small></div></div>';
   html += '<div class="facts">' +
     '<div><span class="lab">Accounts</span><div class="n">' + n + '</div></div>' +
     '<div><span class="lab">Passes</span><div class="n">' + s.repeats + '</div></div>' +
-    '<div><span class="lab">Per pass</span><div class="n">' + compactMoney(s.moved_per_pass) + '</div></div>' +
+    '<div><span class="lab">Sum of hops</span><div class="n">' + compactMoney(s.moved_per_pass) + '</div></div>' +
     '<div><span class="lab">Window</span><div class="n">' + windowTxt + '</div></div>' +
     '</div>';
 
