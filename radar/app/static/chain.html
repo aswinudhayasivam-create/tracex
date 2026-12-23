@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trace X: real chain data</title>
+<style>
+:root{--ink:#14231d;--soft:#4d5b54;--line:#cfd6d0;--paper:#f6f5ef;--mark:#8a4b12}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:900px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:28px;margin:0 0 6px} h2{font-size:18px;margin:0}
+p{margin:6px 0;max-width:68ch} .soft{color:var(--soft)} a{color:inherit}
+form{display:flex;gap:8px;margin:20px 0 6px;flex-wrap:wrap;align-items:end}
+label{flex:1 1 320px;font-weight:600} input{display:block;width:100%;margin-top:4px;padding:10px;font:15px ui-monospace,monospace;border:1px solid var(--soft);border-radius:4px;background:#fff}
+button{padding:11px 16px;font:600 15px system-ui;border:0;border-radius:4px;background:var(--ink);color:#fff;cursor:pointer}
+:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+article{border-top:1px solid var(--line);padding:18px 0}
+.row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+ul{margin:8px 0;padding-left:20px} code{font:14px ui-monospace,monospace;overflow-wrap:anywhere}
+summary{cursor:pointer;padding:4px 0} td{padding:3px 14px 3px 0;vertical-align:top}
+</style></head><body><main>
+<p><a href="/">&larr; Synthetic bank</a></p>
+<h1>Real chain data</h1>
+<p id="about" class="soft">Loading the saved slice.</p>
+<form id="ask"><label>Check a depositing wallet<input id="wallet" placeholder="0x..." autocomplete="off" spellcheck="false" required></label><button>Check</button></form>
+<div id="answer" role="status"></div>
+<div id="loops"></div>
+</main><script>
+const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n};
+const short=a=>a.slice(0,8)+"\u2026"+a.slice(-6);
+function card(x){
+  const a=el("article"),r=el("div",null,"row");
+  r.append(el("h2",x.verdict),el("span",x.points+" of "+x.points_available+" points that can be checked, "+x.passes+" passes","soft"));a.append(r);
+  const why=el("ul");x.reasons.forEach(y=>why.append(el("li",y.sign+": "+y.why)));a.append(why);
+  const d=el("details");d.append(el("summary","Accounts, first pass and checks"));
+  const l=el("ul");x.accounts.forEach(y=>{const i=el("li");i.append(el("code",y.address),document.createTextNode(" "+(y.name||y.kind)));l.append(i)});d.append(l);
+  const t=el("table");x.first_pass.forEach(m=>{const q=el("tr");[short(m.from)+" to "+short(m.to),m.usdc.toLocaleString()+" USDC","block "+m.block].forEach(v=>q.append(el("td",v)));t.append(q)});d.append(t);
+  const c=el("ul");x.checks.forEach(y=>c.append(el("li",y.label+": "+y.state)));d.append(c);a.append(d);return a}
+async function get(u){const r=await fetch(u),j=await r.json();if(!r.ok)throw new Error(j.detail);return j}
+get("/api/chain").then(d=>{
+  document.getElementById("about").textContent=d.chain+" "+d.token+", blocks "+d.from_block+" to "+d.to_block+". "+d.transfers_read.toLocaleString()+" transfers read, "+d.kept.toLocaleString()+" at or above "+d.floor_usdc+" "+d.token+", "+d.loops.length+" repeating loops in time order."+(d.complete?"":" The search ran out of time, so there may be more.")+" A loop is not proof of laundering.";
+  document.getElementById("loops").append(...d.loops.map(card))}).catch(e=>{document.getElementById("about").textContent=e.message});
+document.getElementById("ask").addEventListener("submit",async e=>{e.preventDefault();const box=document.getElementById("answer");box.replaceChildren(el("p","Checking."));
+  try{const d=await get("/api/deposit?wallet="+encodeURIComponent(document.getElementById("wallet").value));
+    const reach=d.complete?"":" Time ran out, so this covers loops of up to "+d.searched_to+" accounts only.";
+    box.replaceChildren(el("p",(d.loops.length?"This wallet is in "+d.loops.length+" repeating loop(s).":"No repeating loop found through this wallet in this slice.")+reach),...d.loops.map(card))}
+  catch(err){box.replaceChildren(el("p",err.message))}});
+</script></body></html>
