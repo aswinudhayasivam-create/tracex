@@ -152,7 +152,7 @@ def _dossier(ring_id: str, plan: dict) -> dict:
             "minutes_per_pass": minutes,
             "first_transfer": min(t.ts for t in moves).isoformat(),
             "last_transfer": max(t.ts for t in moves).isoformat(),
-            "largest_hop_inr": round(max(h[2] for h in ring.hops)),
+            "largest_transfer_inr": round(max(t.amount for t in moves)),
             "sum_of_hops_per_pass_inr": round(summary["moved_per_pass"]),
             "transfers": [
                 {"from": t.source, "to": t.target, "inr": round(t.amount), "at": t.ts.isoformat()}
@@ -221,7 +221,12 @@ def ring_anchors(ring_id: str) -> dict:
 def download_dossier(ring_id: str, tx: str | None = None) -> Response:
     """The exact bytes that were hashed, so the copy outlives this server."""
     records = _state["anchors"].get(ring_id, [])
-    record = next((r for r in records if tx is None or r.get("tx_hash") == tx), None)
+    if tx is not None:
+        record = next((r for r in records if r.get("tx_hash") == tx), None)
+        if record is None:
+            raise HTTPException(status_code=404, detail=f"No anchor on file for {ring_id} with transaction {tx}")
+    else:
+        record = records[0] if records else None
     held = _held_dossier(record) if record else None
     if held is None:
         raise HTTPException(status_code=404, detail=f"No anchored dossier on file for {ring_id}")
@@ -320,7 +325,15 @@ def _judge(onchain: dict, parsed: dict, local: str, ring_id: str | None) -> dict
 def verify_ring_anchor(ring_id: str, tx: str | None = None) -> dict:
     """Read the transaction back and check it against the copy we hold."""
     records = _state["anchors"].get(ring_id, [])
-    record = next((r for r in records if tx and r.get("tx_hash") == tx), records[0] if records else None)
+    if tx:
+        record = next((r for r in records if r.get("tx_hash") == tx), None)
+        if record is None:
+            raise HTTPException(
+                status_code=404,
+                detail=f"No anchor on file for {ring_id} with transaction {tx}",
+            )
+    else:
+        record = records[0] if records else None
     if record is None:
         raise HTTPException(status_code=404, detail=f"No anchor on file for {ring_id}")
     held = _held_dossier(record)
