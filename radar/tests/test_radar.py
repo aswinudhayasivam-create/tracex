@@ -203,3 +203,26 @@ def test_the_polygon_script_counts_only_forward_running_trips():
     # The same three hops, but each one before the one it is supposed to follow.
     backwards = [[a, cycle[(i + 1) % 3], "100000000", 1000 - i, i] for i, a in enumerate(cycle)]
     assert module.trips_in_time_order(cycle, backwards) == 0
+
+
+def test_a_monthly_settlement_circle_is_not_frozen():
+    from datetime import timedelta
+
+    bank = Bank()
+    members = [bank._add_account("business", age=900).id for _ in range(4)]
+    for month in range(3):
+        for hop in range(4):
+            amount = 487_350 * (1 - 0.02 * hop) - month * 1_000
+            at = bank._at(4 + 7 * month, 10, 0) + timedelta(minutes=5 * hop)
+            bank.transfers.append(Transfer(members[hop], members[(hop + 1) % 4], amount, at))
+    bank.transfers.sort(key=lambda t: t.ts)
+
+    rings = {frozenset(r.members): r for r in detect_rings(bank)}
+    circle = rings[frozenset(members)]
+    assert circle.score >= 70
+    assert circle.tier == "escalate"
+    assert "nothing corroborates" in circle.tier_label
+
+    # The planted rings still freeze: they carry shape and a corroborating check.
+    planted = [frozenset(p) for p in bank.planted]
+    assert sum(1 for p in planted if rings[p].tier == "freeze") == 2
