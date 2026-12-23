@@ -1,1 +1,792 @@
-{"chain":"polygon","token":"USDC (0x3c499c542cef5e3811e1192ce70d8cc03d5c3359)","blocks":{"count":1000,"from":99555572,"to":99556572,"tip_at_run":99556572,"note":"the fetch walked fromBlock..toBlock inclusive in 100-block chunks, so the slice spans one block more than the nominal 1,000"},"floor_usdc":285,"transfers_in_slice":15210,"edges_kept":829,"candidate_loops":93,"loops_every_hop_repeated":20,"addresses_in_loops":37,"addresses_with_code":23,"loops":[{"accounts":["0x776023a4573bd972c4c3e2a76f611d3c2bef516e","0x66dbff2ce099d19b4e8c5dc8b254ec7aeaf5e642","0x7c57a44474ddd74c055ae5ad08b3c9d22d64e50e","0x94e979e889e2acc51eb6fdbbc601aa157a83ce1d"],"length":4,"min_repeat":17,"members_with_code":2},{"accounts":["0x776023a4573bd972c4c3e2a76f611d3c2bef516e","0x66dbff2ce099d19b4e8c5dc8b254ec7aeaf5e642","0x7c57a44474ddd74c055ae5ad08b3c9d22d64e50e","0xa99dc980f288efe2ad69a201f395500724149322"],"length":4,"min_repeat":17,"members_with_code":2},{"accounts":["0x0decf88d232d152d02f198d11b10f67fc0a63bbf","0x67366782805870060151383f4bbff9dab53e5cd6","0x43570b7d5ba5a452ef0fd9c232f5ad13ec656404","0x836b336fca26913176efc45a5a6e5e72cd7bd13b"],"length":4,"min_repeat":13,"members_with_code":4},{"accounts":["0xa4d8c89f0c20efbe54cba9e7e7a7e509056228d9","0x468db9c93576c59842c10e7e2bc5e4eaf0c6771c","0x32fae204835e08b9374493d6b4628fd1f87dd045","0x278d858f05b94576c1e6f73285886876ff6ef8d2"],"length":4,"min_repeat":11,"members_with_code":3},{"accounts":["0x776023a4573bd972c4c3e2a76f611d3c2bef516e","0x66dbff2ce099d19b4e8c5dc8b254ec7aeaf5e642","0x7c57a44474ddd74c055ae5ad08b3c9d22d64e50e","0x64c153f2cd580862a9441ba4a406482fdc497c4b"],"length":4,"min_repeat":10,"members_with_code":2},{"accounts":["0x93a3d7b38b7ed716fa71a835ecc98e038dca2651","0x776023a4573bd972c4c3e2a76f611d3c2bef516e","0x66dbff2ce099d19b4e8c5dc8b254ec7aeaf5e642","0x7c57a44474ddd74c055ae5ad08b3c9d22d64e50e"],"length":4,"min_repeat":10,"members_with_code":2},{"accounts":["0xa4d8c89f0c20efbe54cba9e7e7a7e509056228d9","0x278d858f05b94576c1e6f73285886876ff6ef8d2","0x32fae204835e08b9374493d6b4628fd1f87dd045","0x468db9c93576c59842c10e7e2bc5e4eaf0c6771c"],"length":4,"min_repeat":10,"members_with_code":3},{"accounts":["0x7c57a44474ddd74c055ae5ad08b3c9d22d64e50e","0x13b48a16c5868972ddfabd3a6b1937766d93ebdd","0x66dbff2ce099d19b4e8c5dc8b254ec7aeaf5e642"],"length":3,"min_repeat":8,"members_with_code":1},{"accounts":["0x776023a4573bd972c4c3e2a76f611d3c2bef516e","0x66dbff2ce099d19b4e8c5dc8b254ec7aeaf5e642","0x7c57a44474ddd74c055ae5ad08b3c9d22d64e50e","0x13b48a16c5868972ddfabd3a6b1937766d93ebdd"],"length":4,"min_repeat":8,"members_with_code":2},{"accounts":["0xadf18aa9d4fedebcc071ef498a4d1cf35051944c","0x67366782805870060151383f4bbff9dab53e5cd6","0x3c4829196bfadff4394726b45159aeaac6fcd41c"],"length":3,"min_repeat":7,"members_with_code":3},{"accounts":["0x776023a4573bd972c4c3e2a76f611d3c2bef516e","0x66dbff2ce099d19b4e8c5dc8b254ec7aeaf5e642","0x7c57a44474ddd74c055ae5ad08b3c9d22d64e50e","0xbd9d003e07970980127f53862ff4e74f05b12110"],"length":4,"min_repeat":7,"members_with_code":2},{"accounts":["0x776023a4573bd972c4c3e2a76f611d3c2bef516e","0x66dbff2ce099d19b4e8c5dc8b254ec7aeaf5e642","0x7c57a44474ddd74c055ae5ad08b3c9d22d64e50e","0x0c564ec41caf54b0863f91a774d3fc7ffc45bbba"],"length":4,"min_repeat":6,"members_with_code":2},{"accounts":["0x776023a4573bd972c4c3e2a76f611d3c2bef516e","0x66dbff2ce099d19b4e8c5dc8b254ec7aeaf5e642","0x7c57a44474ddd74c055ae5ad08b3c9d22d64e50e","0xc74258ab32f67a2397c908d7c1f5747ebb10ff95"],"length":4,"min_repeat":6,"members_with_code":2},{"accounts":["0x3c4829196bfadff4394726b45159aeaac6fcd41c","0x6747bcaf9bd5a5f0758cbe08903490e45ddfacb5","0xbc8f3da0bd42e1f2509cd8671ce7c7e5f7fd39c8"],"length":3,"min_repeat":5,"members_with_code":3},{"accounts":["0x3c4829196bfadff4394726b45159aeaac6fcd41c","0x6747bcaf9bd5a5f0758cbe08903490e45ddfacb5","0xbc8f3da0bd42e1f2509cd8671ce7c7e5f7fd39c8","0x75cf59a923a2649b84fa569bb97ea9694b6f26e4","0x67366782805870060151383f4bbff9dab53e5cd6"],"length":5,"min_repeat":5,"members_with_code":5},{"accounts":["0xdc5634cb1a95d0d2bbd4600b79dab709ac6d78e2","0x64cc17dd564bd50e106ebd2fa36006f73a25d539","0x2b0ec4336cf89013885e0d326bed7e2bb483e71b"],"length":3,"min_repeat":3,"members_with_code":1},{"accounts":["0xfd78ee919681417d192449715b2594ab58f5d002","0x0000000000000000000000000000000000000000","0xab6e6cbebb225c10d98832969c215f4ab82cd650"],"length":3,"min_repeat":3,"members_with_code":1},{"accounts":["0x9a972d8c3a8dd27e5811cbcb75ebdac924fb53a1","0x67366782805870060151383f4bbff9dab53e5cd6","0x43570b7d5ba5a452ef0fd9c232f5ad13ec656404","0x0729e2a4716d9f7dd17858d5d504426d228697f7","0x195627f03fe2668d65c763cd39eec45b1d76c8ee"],"length":5,"min_repeat":3,"members_with_code":5},{"accounts":["0xb2659eac67dd019fdb3e75ba6afc5d7178f2f794","0x67366782805870060151383f4bbff9dab53e5cd6","0x54762e67455a905ea08c477c37a0bc360ed733fb"],"length":3,"min_repeat":2,"members_with_code":3},{"accounts":["0x8b5d51af4c4542f241c4e54cfd903ceed145f082","0xab6e6cbebb225c10d98832969c215f4ab82cd650","0xfd78ee919681417d192449715b2594ab58f5d002","0x0000000000000000000000000000000000000000","0x1da38a31f369343bdd33ccc48e89d165e8ab3450"],"length":5,"min_repeat":2,"members_with_code":3}],"addresses":{"0x0000000000000000000000000000000000000000":"zero_address","0x0729e2a4716d9f7dd17858d5d504426d228697f7":"contract","0x0c564ec41caf54b0863f91a774d3fc7ffc45bbba":"eoa","0x0decf88d232d152d02f198d11b10f67fc0a63bbf":"contract","0x13b48a16c5868972ddfabd3a6b1937766d93ebdd":"eoa","0x195627f03fe2668d65c763cd39eec45b1d76c8ee":"contract","0x1da38a31f369343bdd33ccc48e89d165e8ab3450":"contract","0x278d858f05b94576c1e6f73285886876ff6ef8d2":"contract","0x2b0ec4336cf89013885e0d326bed7e2bb483e71b":"eoa","0x32fae204835e08b9374493d6b4628fd1f87dd045":"contract","0x3c4829196bfadff4394726b45159aeaac6fcd41c":"contract","0x43570b7d5ba5a452ef0fd9c232f5ad13ec656404":"contract","0x468db9c93576c59842c10e7e2bc5e4eaf0c6771c":"eoa","0x54762e67455a905ea08c477c37a0bc360ed733fb":"contract","0x64c153f2cd580862a9441ba4a406482fdc497c4b":"eoa","0x64cc17dd564bd50e106ebd2fa36006f73a25d539":"contract","0x66dbff2ce099d19b4e8c5dc8b254ec7aeaf5e642":"eoa","0x67366782805870060151383f4bbff9dab53e5cd6":"contract","0x6747bcaf9bd5a5f0758cbe08903490e45ddfacb5":"contract","0x75cf59a923a2649b84fa569bb97ea9694b6f26e4":"contract","0x776023a4573bd972c4c3e2a76f611d3c2bef516e":"contract","0x7c57a44474ddd74c055ae5ad08b3c9d22d64e50e":"contract","0x836b336fca26913176efc45a5a6e5e72cd7bd13b":"contract","0x8b5d51af4c4542f241c4e54cfd903ceed145f082":"contract","0x93a3d7b38b7ed716fa71a835ecc98e038dca2651":"eoa","0x94e979e889e2acc51eb6fdbbc601aa157a83ce1d":"eoa","0x9a972d8c3a8dd27e5811cbcb75ebdac924fb53a1":"contract","0xa4d8c89f0c20efbe54cba9e7e7a7e509056228d9":"contract","0xa99dc980f288efe2ad69a201f395500724149322":"eoa","0xab6e6cbebb225c10d98832969c215f4ab82cd650":"eoa","0xadf18aa9d4fedebcc071ef498a4d1cf35051944c":"contract","0xb2659eac67dd019fdb3e75ba6afc5d7178f2f794":"contract","0xbc8f3da0bd42e1f2509cd8671ce7c7e5f7fd39c8":"contract","0xbd9d003e07970980127f53862ff4e74f05b12110":"eoa","0xc74258ab32f67a2397c908d7c1f5747ebb10ff95":"eoa","0xdc5634cb1a95d0d2bbd4600b79dab709ac6d78e2":"eoa","0xfd78ee919681417d192449715b2594ab58f5d002":"contract"},"note":"A repeated loop is a repeated loop. These are not confirmed as laundering.","self_transfers_dropped":8,"transfers_between_distinct_addresses":15202,"distinct_edges":5783,"distinct_addresses":5037,"source":"Polygon mainnet, USDC 0x3c499c542cef5e3811e1192ce70d8cc03d5c3359, Transfer logs","labels":{"0x0000000000000000000000000000000000000000":"the zero address, where mints and burns are recorded; carries no code"}}
+{
+  "chain": "polygon",
+  "token": "USDC (0x3c499c542cef5e3811e1192ce70d8cc03d5c3359)",
+  "blocks": {
+    "count": 1000,
+    "from": 99555572,
+    "to": 99556572,
+    "tip_at_run": 99556572,
+    "note": "the fetch walked fromBlock..toBlock inclusive in 100-block chunks, so the slice spans one block more than the nominal 1,000"
+  },
+  "floor_usdc": 285,
+  "transfers_in_slice": 15210,
+  "edges_kept": 829,
+  "candidate_loops": 93,
+  "loops_every_hop_repeated": 20,
+  "addresses_in_loops": 37,
+  "addresses_with_code": 23,
+  "loops": [
+    {
+      "accounts": [
+        "0x776023a4573bd972c4c3e2a76f611d3c2bef516e",
+        "0x66dbff2ce099d19b4e8c5dc8b254ec7aeaf5e642",
+        "0x7c57a44474ddd74c055ae5ad08b3c9d22d64e50e",
+        "0x94e979e889e2acc51eb6fdbbc601aa157a83ce1d"
+      ],
+      "length": 4,
+      "min_repeat": 17,
+      "members_with_code": 2,
+      "index": 1
+    },
+    {
+      "accounts": [
+        "0x776023a4573bd972c4c3e2a76f611d3c2bef516e",
+        "0x66dbff2ce099d19b4e8c5dc8b254ec7aeaf5e642",
+        "0x7c57a44474ddd74c055ae5ad08b3c9d22d64e50e",
+        "0xa99dc980f288efe2ad69a201f395500724149322"
+      ],
+      "length": 4,
+      "min_repeat": 17,
+      "members_with_code": 2,
+      "index": 2
+    },
+    {
+      "accounts": [
+        "0x0decf88d232d152d02f198d11b10f67fc0a63bbf",
+        "0x67366782805870060151383f4bbff9dab53e5cd6",
+        "0x43570b7d5ba5a452ef0fd9c232f5ad13ec656404",
+        "0x836b336fca26913176efc45a5a6e5e72cd7bd13b"
+      ],
+      "length": 4,
+      "min_repeat": 13,
+      "members_with_code": 4,
+      "index": 3
+    },
+    {
+      "accounts": [
+        "0xa4d8c89f0c20efbe54cba9e7e7a7e509056228d9",
+        "0x468db9c93576c59842c10e7e2bc5e4eaf0c6771c",
+        "0x32fae204835e08b9374493d6b4628fd1f87dd045",
+        "0x278d858f05b94576c1e6f73285886876ff6ef8d2"
+      ],
+      "length": 4,
+      "min_repeat": 11,
+      "members_with_code": 3,
+      "index": 4
+    },
+    {
+      "accounts": [
+        "0x776023a4573bd972c4c3e2a76f611d3c2bef516e",
+        "0x66dbff2ce099d19b4e8c5dc8b254ec7aeaf5e642",
+        "0x7c57a44474ddd74c055ae5ad08b3c9d22d64e50e",
+        "0x64c153f2cd580862a9441ba4a406482fdc497c4b"
+      ],
+      "length": 4,
+      "min_repeat": 10,
+      "members_with_code": 2,
+      "index": 5
+    },
+    {
+      "accounts": [
+        "0x93a3d7b38b7ed716fa71a835ecc98e038dca2651",
+        "0x776023a4573bd972c4c3e2a76f611d3c2bef516e",
+        "0x66dbff2ce099d19b4e8c5dc8b254ec7aeaf5e642",
+        "0x7c57a44474ddd74c055ae5ad08b3c9d22d64e50e"
+      ],
+      "length": 4,
+      "min_repeat": 10,
+      "members_with_code": 2,
+      "index": 6
+    },
+    {
+      "accounts": [
+        "0xa4d8c89f0c20efbe54cba9e7e7a7e509056228d9",
+        "0x278d858f05b94576c1e6f73285886876ff6ef8d2",
+        "0x32fae204835e08b9374493d6b4628fd1f87dd045",
+        "0x468db9c93576c59842c10e7e2bc5e4eaf0c6771c"
+      ],
+      "length": 4,
+      "min_repeat": 10,
+      "members_with_code": 3,
+      "index": 7
+    },
+    {
+      "accounts": [
+        "0x7c57a44474ddd74c055ae5ad08b3c9d22d64e50e",
+        "0x13b48a16c5868972ddfabd3a6b1937766d93ebdd",
+        "0x66dbff2ce099d19b4e8c5dc8b254ec7aeaf5e642"
+      ],
+      "length": 3,
+      "min_repeat": 8,
+      "members_with_code": 1,
+      "index": 8
+    },
+    {
+      "accounts": [
+        "0x776023a4573bd972c4c3e2a76f611d3c2bef516e",
+        "0x66dbff2ce099d19b4e8c5dc8b254ec7aeaf5e642",
+        "0x7c57a44474ddd74c055ae5ad08b3c9d22d64e50e",
+        "0x13b48a16c5868972ddfabd3a6b1937766d93ebdd"
+      ],
+      "length": 4,
+      "min_repeat": 8,
+      "members_with_code": 2,
+      "index": 9
+    },
+    {
+      "accounts": [
+        "0xadf18aa9d4fedebcc071ef498a4d1cf35051944c",
+        "0x67366782805870060151383f4bbff9dab53e5cd6",
+        "0x3c4829196bfadff4394726b45159aeaac6fcd41c"
+      ],
+      "length": 3,
+      "min_repeat": 7,
+      "members_with_code": 3,
+      "index": 10
+    },
+    {
+      "accounts": [
+        "0x776023a4573bd972c4c3e2a76f611d3c2bef516e",
+        "0x66dbff2ce099d19b4e8c5dc8b254ec7aeaf5e642",
+        "0x7c57a44474ddd74c055ae5ad08b3c9d22d64e50e",
+        "0xbd9d003e07970980127f53862ff4e74f05b12110"
+      ],
+      "length": 4,
+      "min_repeat": 7,
+      "members_with_code": 2,
+      "index": 11
+    },
+    {
+      "accounts": [
+        "0x776023a4573bd972c4c3e2a76f611d3c2bef516e",
+        "0x66dbff2ce099d19b4e8c5dc8b254ec7aeaf5e642",
+        "0x7c57a44474ddd74c055ae5ad08b3c9d22d64e50e",
+        "0x0c564ec41caf54b0863f91a774d3fc7ffc45bbba"
+      ],
+      "length": 4,
+      "min_repeat": 6,
+      "members_with_code": 2,
+      "index": 12
+    },
+    {
+      "accounts": [
+        "0x776023a4573bd972c4c3e2a76f611d3c2bef516e",
+        "0x66dbff2ce099d19b4e8c5dc8b254ec7aeaf5e642",
+        "0x7c57a44474ddd74c055ae5ad08b3c9d22d64e50e",
+        "0xc74258ab32f67a2397c908d7c1f5747ebb10ff95"
+      ],
+      "length": 4,
+      "min_repeat": 6,
+      "members_with_code": 2,
+      "index": 13
+    },
+    {
+      "accounts": [
+        "0x3c4829196bfadff4394726b45159aeaac6fcd41c",
+        "0x6747bcaf9bd5a5f0758cbe08903490e45ddfacb5",
+        "0xbc8f3da0bd42e1f2509cd8671ce7c7e5f7fd39c8"
+      ],
+      "length": 3,
+      "min_repeat": 5,
+      "members_with_code": 3,
+      "index": 14
+    },
+    {
+      "accounts": [
+        "0x3c4829196bfadff4394726b45159aeaac6fcd41c",
+        "0x6747bcaf9bd5a5f0758cbe08903490e45ddfacb5",
+        "0xbc8f3da0bd42e1f2509cd8671ce7c7e5f7fd39c8",
+        "0x75cf59a923a2649b84fa569bb97ea9694b6f26e4",
+        "0x67366782805870060151383f4bbff9dab53e5cd6"
+      ],
+      "length": 5,
+      "min_repeat": 5,
+      "members_with_code": 5,
+      "index": 15
+    },
+    {
+      "accounts": [
+        "0xdc5634cb1a95d0d2bbd4600b79dab709ac6d78e2",
+        "0x64cc17dd564bd50e106ebd2fa36006f73a25d539",
+        "0x2b0ec4336cf89013885e0d326bed7e2bb483e71b"
+      ],
+      "length": 3,
+      "min_repeat": 3,
+      "members_with_code": 1,
+      "index": 16
+    },
+    {
+      "accounts": [
+        "0xfd78ee919681417d192449715b2594ab58f5d002",
+        "0x0000000000000000000000000000000000000000",
+        "0xab6e6cbebb225c10d98832969c215f4ab82cd650"
+      ],
+      "length": 3,
+      "min_repeat": 3,
+      "members_with_code": 1,
+      "index": 17
+    },
+    {
+      "accounts": [
+        "0x9a972d8c3a8dd27e5811cbcb75ebdac924fb53a1",
+        "0x67366782805870060151383f4bbff9dab53e5cd6",
+        "0x43570b7d5ba5a452ef0fd9c232f5ad13ec656404",
+        "0x0729e2a4716d9f7dd17858d5d504426d228697f7",
+        "0x195627f03fe2668d65c763cd39eec45b1d76c8ee"
+      ],
+      "length": 5,
+      "min_repeat": 3,
+      "members_with_code": 5,
+      "index": 18
+    },
+    {
+      "accounts": [
+        "0xb2659eac67dd019fdb3e75ba6afc5d7178f2f794",
+        "0x67366782805870060151383f4bbff9dab53e5cd6",
+        "0x54762e67455a905ea08c477c37a0bc360ed733fb"
+      ],
+      "length": 3,
+      "min_repeat": 2,
+      "members_with_code": 3,
+      "index": 19
+    },
+    {
+      "accounts": [
+        "0x8b5d51af4c4542f241c4e54cfd903ceed145f082",
+        "0xab6e6cbebb225c10d98832969c215f4ab82cd650",
+        "0xfd78ee919681417d192449715b2594ab58f5d002",
+        "0x0000000000000000000000000000000000000000",
+        "0x1da38a31f369343bdd33ccc48e89d165e8ab3450"
+      ],
+      "length": 5,
+      "min_repeat": 2,
+      "members_with_code": 3,
+      "index": 20
+    }
+  ],
+  "addresses": {
+    "0x0000000000000000000000000000000000000000": "zero_address",
+    "0x0729e2a4716d9f7dd17858d5d504426d228697f7": "contract",
+    "0x0c564ec41caf54b0863f91a774d3fc7ffc45bbba": "eoa",
+    "0x0decf88d232d152d02f198d11b10f67fc0a63bbf": "contract",
+    "0x13b48a16c5868972ddfabd3a6b1937766d93ebdd": "eoa",
+    "0x195627f03fe2668d65c763cd39eec45b1d76c8ee": "contract",
+    "0x1da38a31f369343bdd33ccc48e89d165e8ab3450": "contract",
+    "0x278d858f05b94576c1e6f73285886876ff6ef8d2": "contract",
+    "0x2b0ec4336cf89013885e0d326bed7e2bb483e71b": "eoa",
+    "0x32fae204835e08b9374493d6b4628fd1f87dd045": "contract",
+    "0x3c4829196bfadff4394726b45159aeaac6fcd41c": "contract",
+    "0x43570b7d5ba5a452ef0fd9c232f5ad13ec656404": "contract",
+    "0x468db9c93576c59842c10e7e2bc5e4eaf0c6771c": "eoa",
+    "0x54762e67455a905ea08c477c37a0bc360ed733fb": "contract",
+    "0x64c153f2cd580862a9441ba4a406482fdc497c4b": "eoa",
+    "0x64cc17dd564bd50e106ebd2fa36006f73a25d539": "contract",
+    "0x66dbff2ce099d19b4e8c5dc8b254ec7aeaf5e642": "eoa",
+    "0x67366782805870060151383f4bbff9dab53e5cd6": "contract",
+    "0x6747bcaf9bd5a5f0758cbe08903490e45ddfacb5": "contract",
+    "0x75cf59a923a2649b84fa569bb97ea9694b6f26e4": "contract",
+    "0x776023a4573bd972c4c3e2a76f611d3c2bef516e": "contract",
+    "0x7c57a44474ddd74c055ae5ad08b3c9d22d64e50e": "contract",
+    "0x836b336fca26913176efc45a5a6e5e72cd7bd13b": "contract",
+    "0x8b5d51af4c4542f241c4e54cfd903ceed145f082": "contract",
+    "0x93a3d7b38b7ed716fa71a835ecc98e038dca2651": "eoa",
+    "0x94e979e889e2acc51eb6fdbbc601aa157a83ce1d": "eoa",
+    "0x9a972d8c3a8dd27e5811cbcb75ebdac924fb53a1": "contract",
+    "0xa4d8c89f0c20efbe54cba9e7e7a7e509056228d9": "contract",
+    "0xa99dc980f288efe2ad69a201f395500724149322": "eoa",
+    "0xab6e6cbebb225c10d98832969c215f4ab82cd650": "eoa",
+    "0xadf18aa9d4fedebcc071ef498a4d1cf35051944c": "contract",
+    "0xb2659eac67dd019fdb3e75ba6afc5d7178f2f794": "contract",
+    "0xbc8f3da0bd42e1f2509cd8671ce7c7e5f7fd39c8": "contract",
+    "0xbd9d003e07970980127f53862ff4e74f05b12110": "eoa",
+    "0xc74258ab32f67a2397c908d7c1f5747ebb10ff95": "eoa",
+    "0xdc5634cb1a95d0d2bbd4600b79dab709ac6d78e2": "eoa",
+    "0xfd78ee919681417d192449715b2594ab58f5d002": "contract"
+  },
+  "note": "A repeated loop is a repeated loop. These are not confirmed as laundering.",
+  "self_transfers_dropped": 8,
+  "transfers_between_distinct_addresses": 15202,
+  "distinct_edges": 5783,
+  "distinct_addresses": 5037,
+  "source": "Polygon mainnet, USDC 0x3c499c542cef5e3811e1192ce70d8cc03d5c3359, Transfer logs",
+  "labels": {
+    "0x0000000000000000000000000000000000000000": {
+      "name": "Zero address",
+      "source": "mints and burns are recorded here; no contract code",
+      "kind": "mint_burn"
+    },
+    "0x67366782805870060151383f4bbff9dab53e5cd6": {
+      "name": "Uniswap V4: Pool Manager",
+      "source": "PolygonScan public name tag, read 23 Dec 2026",
+      "kind": "router"
+    },
+    "0x3c4829196bfadff4394726b45159aeaac6fcd41c": {
+      "name": "OKX Labs: DEX Router",
+      "source": "PolygonScan public name tag, read 23 Dec 2026",
+      "kind": "router"
+    },
+    "0xdc5634cb1a95d0d2bbd4600b79dab709ac6d78e2": {
+      "name": "DTR: Treasury",
+      "source": "PolygonScan public name tag, read 23 Dec 2026",
+      "kind": "treasury"
+    },
+    "0xfd78ee919681417d192449715b2594ab58f5d002": {
+      "name": "Circle CCTP: Token Minter V2",
+      "source": "PolygonScan public name tag, read 23 Dec 2026",
+      "kind": "bridge"
+    }
+  },
+  "loops_explained_by_routing": 9,
+  "loops_with_no_labelled_infrastructure": 11,
+  "classification": {
+    "explained_by_routing": [
+      {
+        "accounts": [
+          "0x0decf88d232d152d02f198d11b10f67fc0a63bbf",
+          "0x67366782805870060151383f4bbff9dab53e5cd6",
+          "0x43570b7d5ba5a452ef0fd9c232f5ad13ec656404",
+          "0x836b336fca26913176efc45a5a6e5e72cd7bd13b"
+        ],
+        "length": 4,
+        "min_repeat": 13,
+        "members_with_code": 4,
+        "index": 3,
+        "labelled_members": [
+          {
+            "address": "0x67366782805870060151383f4bbff9dab53e5cd6",
+            "name": "Uniswap V4: Pool Manager",
+            "kind": "router"
+          }
+        ],
+        "explained_by_routing": true,
+        "unidentified_members": [
+          "0x0decf88d232d152d02f198d11b10f67fc0a63bbf",
+          "0x43570b7d5ba5a452ef0fd9c232f5ad13ec656404",
+          "0x836b336fca26913176efc45a5a6e5e72cd7bd13b"
+        ]
+      },
+      {
+        "accounts": [
+          "0xadf18aa9d4fedebcc071ef498a4d1cf35051944c",
+          "0x67366782805870060151383f4bbff9dab53e5cd6",
+          "0x3c4829196bfadff4394726b45159aeaac6fcd41c"
+        ],
+        "length": 3,
+        "min_repeat": 7,
+        "members_with_code": 3,
+        "index": 10,
+        "labelled_members": [
+          {
+            "address": "0x67366782805870060151383f4bbff9dab53e5cd6",
+            "name": "Uniswap V4: Pool Manager",
+            "kind": "router"
+          },
+          {
+            "address": "0x3c4829196bfadff4394726b45159aeaac6fcd41c",
+            "name": "OKX Labs: DEX Router",
+            "kind": "router"
+          }
+        ],
+        "explained_by_routing": true,
+        "unidentified_members": [
+          "0xadf18aa9d4fedebcc071ef498a4d1cf35051944c"
+        ]
+      },
+      {
+        "accounts": [
+          "0x3c4829196bfadff4394726b45159aeaac6fcd41c",
+          "0x6747bcaf9bd5a5f0758cbe08903490e45ddfacb5",
+          "0xbc8f3da0bd42e1f2509cd8671ce7c7e5f7fd39c8"
+        ],
+        "length": 3,
+        "min_repeat": 5,
+        "members_with_code": 3,
+        "index": 14,
+        "labelled_members": [
+          {
+            "address": "0x3c4829196bfadff4394726b45159aeaac6fcd41c",
+            "name": "OKX Labs: DEX Router",
+            "kind": "router"
+          }
+        ],
+        "explained_by_routing": true,
+        "unidentified_members": [
+          "0x6747bcaf9bd5a5f0758cbe08903490e45ddfacb5",
+          "0xbc8f3da0bd42e1f2509cd8671ce7c7e5f7fd39c8"
+        ]
+      },
+      {
+        "accounts": [
+          "0x3c4829196bfadff4394726b45159aeaac6fcd41c",
+          "0x6747bcaf9bd5a5f0758cbe08903490e45ddfacb5",
+          "0xbc8f3da0bd42e1f2509cd8671ce7c7e5f7fd39c8",
+          "0x75cf59a923a2649b84fa569bb97ea9694b6f26e4",
+          "0x67366782805870060151383f4bbff9dab53e5cd6"
+        ],
+        "length": 5,
+        "min_repeat": 5,
+        "members_with_code": 5,
+        "index": 15,
+        "labelled_members": [
+          {
+            "address": "0x3c4829196bfadff4394726b45159aeaac6fcd41c",
+            "name": "OKX Labs: DEX Router",
+            "kind": "router"
+          },
+          {
+            "address": "0x67366782805870060151383f4bbff9dab53e5cd6",
+            "name": "Uniswap V4: Pool Manager",
+            "kind": "router"
+          }
+        ],
+        "explained_by_routing": true,
+        "unidentified_members": [
+          "0x6747bcaf9bd5a5f0758cbe08903490e45ddfacb5",
+          "0xbc8f3da0bd42e1f2509cd8671ce7c7e5f7fd39c8",
+          "0x75cf59a923a2649b84fa569bb97ea9694b6f26e4"
+        ]
+      },
+      {
+        "accounts": [
+          "0xdc5634cb1a95d0d2bbd4600b79dab709ac6d78e2",
+          "0x64cc17dd564bd50e106ebd2fa36006f73a25d539",
+          "0x2b0ec4336cf89013885e0d326bed7e2bb483e71b"
+        ],
+        "length": 3,
+        "min_repeat": 3,
+        "members_with_code": 1,
+        "index": 16,
+        "labelled_members": [
+          {
+            "address": "0xdc5634cb1a95d0d2bbd4600b79dab709ac6d78e2",
+            "name": "DTR: Treasury",
+            "kind": "treasury"
+          }
+        ],
+        "explained_by_routing": true,
+        "unidentified_members": [
+          "0x64cc17dd564bd50e106ebd2fa36006f73a25d539",
+          "0x2b0ec4336cf89013885e0d326bed7e2bb483e71b"
+        ]
+      },
+      {
+        "accounts": [
+          "0xfd78ee919681417d192449715b2594ab58f5d002",
+          "0x0000000000000000000000000000000000000000",
+          "0xab6e6cbebb225c10d98832969c215f4ab82cd650"
+        ],
+        "length": 3,
+        "min_repeat": 3,
+        "members_with_code": 1,
+        "index": 17,
+        "labelled_members": [
+          {
+            "address": "0xfd78ee919681417d192449715b2594ab58f5d002",
+            "name": "Circle CCTP: Token Minter V2",
+            "kind": "bridge"
+          },
+          {
+            "address": "0x0000000000000000000000000000000000000000",
+            "name": "Zero address",
+            "kind": "mint_burn"
+          }
+        ],
+        "explained_by_routing": true,
+        "unidentified_members": [
+          "0xab6e6cbebb225c10d98832969c215f4ab82cd650"
+        ]
+      },
+      {
+        "accounts": [
+          "0x9a972d8c3a8dd27e5811cbcb75ebdac924fb53a1",
+          "0x67366782805870060151383f4bbff9dab53e5cd6",
+          "0x43570b7d5ba5a452ef0fd9c232f5ad13ec656404",
+          "0x0729e2a4716d9f7dd17858d5d504426d228697f7",
+          "0x195627f03fe2668d65c763cd39eec45b1d76c8ee"
+        ],
+        "length": 5,
+        "min_repeat": 3,
+        "members_with_code": 5,
+        "index": 18,
+        "labelled_members": [
+          {
+            "address": "0x67366782805870060151383f4bbff9dab53e5cd6",
+            "name": "Uniswap V4: Pool Manager",
+            "kind": "router"
+          }
+        ],
+        "explained_by_routing": true,
+        "unidentified_members": [
+          "0x9a972d8c3a8dd27e5811cbcb75ebdac924fb53a1",
+          "0x43570b7d5ba5a452ef0fd9c232f5ad13ec656404",
+          "0x0729e2a4716d9f7dd17858d5d504426d228697f7",
+          "0x195627f03fe2668d65c763cd39eec45b1d76c8ee"
+        ]
+      },
+      {
+        "accounts": [
+          "0xb2659eac67dd019fdb3e75ba6afc5d7178f2f794",
+          "0x67366782805870060151383f4bbff9dab53e5cd6",
+          "0x54762e67455a905ea08c477c37a0bc360ed733fb"
+        ],
+        "length": 3,
+        "min_repeat": 2,
+        "members_with_code": 3,
+        "index": 19,
+        "labelled_members": [
+          {
+            "address": "0x67366782805870060151383f4bbff9dab53e5cd6",
+            "name": "Uniswap V4: Pool Manager",
+            "kind": "router"
+          }
+        ],
+        "explained_by_routing": true,
+        "unidentified_members": [
+          "0xb2659eac67dd019fdb3e75ba6afc5d7178f2f794",
+          "0x54762e67455a905ea08c477c37a0bc360ed733fb"
+        ]
+      },
+      {
+        "accounts": [
+          "0x8b5d51af4c4542f241c4e54cfd903ceed145f082",
+          "0xab6e6cbebb225c10d98832969c215f4ab82cd650",
+          "0xfd78ee919681417d192449715b2594ab58f5d002",
+          "0x0000000000000000000000000000000000000000",
+          "0x1da38a31f369343bdd33ccc48e89d165e8ab3450"
+        ],
+        "length": 5,
+        "min_repeat": 2,
+        "members_with_code": 3,
+        "index": 20,
+        "labelled_members": [
+          {
+            "address": "0xfd78ee919681417d192449715b2594ab58f5d002",
+            "name": "Circle CCTP: Token Minter V2",
+            "kind": "bridge"
+          },
+          {
+            "address": "0x0000000000000000000000000000000000000000",
+            "name": "Zero address",
+            "kind": "mint_burn"
+          }
+        ],
+        "explained_by_routing": true,
+        "unidentified_members": [
+          "0x8b5d51af4c4542f241c4e54cfd903ceed145f082",
+          "0xab6e6cbebb225c10d98832969c215f4ab82cd650",
+          "0x1da38a31f369343bdd33ccc48e89d165e8ab3450"
+        ]
+      }
+    ],
+    "no_labelled_infrastructure": [
+      {
+        "accounts": [
+          "0x776023a4573bd972c4c3e2a76f611d3c2bef516e",
+          "0x66dbff2ce099d19b4e8c5dc8b254ec7aeaf5e642",
+          "0x7c57a44474ddd74c055ae5ad08b3c9d22d64e50e",
+          "0x94e979e889e2acc51eb6fdbbc601aa157a83ce1d"
+        ],
+        "length": 4,
+        "min_repeat": 17,
+        "members_with_code": 2,
+        "index": 1,
+        "labelled_members": [],
+        "explained_by_routing": false,
+        "unidentified_members": [
+          "0x776023a4573bd972c4c3e2a76f611d3c2bef516e",
+          "0x66dbff2ce099d19b4e8c5dc8b254ec7aeaf5e642",
+          "0x7c57a44474ddd74c055ae5ad08b3c9d22d64e50e",
+          "0x94e979e889e2acc51eb6fdbbc601aa157a83ce1d"
+        ]
+      },
+      {
+        "accounts": [
+          "0x776023a4573bd972c4c3e2a76f611d3c2bef516e",
+          "0x66dbff2ce099d19b4e8c5dc8b254ec7aeaf5e642",
+          "0x7c57a44474ddd74c055ae5ad08b3c9d22d64e50e",
+          "0xa99dc980f288efe2ad69a201f395500724149322"
+        ],
+        "length": 4,
+        "min_repeat": 17,
+        "members_with_code": 2,
+        "index": 2,
+        "labelled_members": [],
+        "explained_by_routing": false,
+        "unidentified_members": [
+          "0x776023a4573bd972c4c3e2a76f611d3c2bef516e",
+          "0x66dbff2ce099d19b4e8c5dc8b254ec7aeaf5e642",
+          "0x7c57a44474ddd74c055ae5ad08b3c9d22d64e50e",
+          "0xa99dc980f288efe2ad69a201f395500724149322"
+        ]
+      },
+      {
+        "accounts": [
+          "0xa4d8c89f0c20efbe54cba9e7e7a7e509056228d9",
+          "0x468db9c93576c59842c10e7e2bc5e4eaf0c6771c",
+          "0x32fae204835e08b9374493d6b4628fd1f87dd045",
+          "0x278d858f05b94576c1e6f73285886876ff6ef8d2"
+        ],
+        "length": 4,
+        "min_repeat": 11,
+        "members_with_code": 3,
+        "index": 4,
+        "labelled_members": [],
+        "explained_by_routing": false,
+        "unidentified_members": [
+          "0xa4d8c89f0c20efbe54cba9e7e7a7e509056228d9",
+          "0x468db9c93576c59842c10e7e2bc5e4eaf0c6771c",
+          "0x32fae204835e08b9374493d6b4628fd1f87dd045",
+          "0x278d858f05b94576c1e6f73285886876ff6ef8d2"
+        ]
+      },
+      {
+        "accounts": [
+          "0x776023a4573bd972c4c3e2a76f611d3c2bef516e",
+          "0x66dbff2ce099d19b4e8c5dc8b254ec7aeaf5e642",
+          "0x7c57a44474ddd74c055ae5ad08b3c9d22d64e50e",
+          "0x64c153f2cd580862a9441ba4a406482fdc497c4b"
+        ],
+        "length": 4,
+        "min_repeat": 10,
+        "members_with_code": 2,
+        "index": 5,
+        "labelled_members": [],
+        "explained_by_routing": false,
+        "unidentified_members": [
+          "0x776023a4573bd972c4c3e2a76f611d3c2bef516e",
+          "0x66dbff2ce099d19b4e8c5dc8b254ec7aeaf5e642",
+          "0x7c57a44474ddd74c055ae5ad08b3c9d22d64e50e",
+          "0x64c153f2cd580862a9441ba4a406482fdc497c4b"
+        ]
+      },
+      {
+        "accounts": [
+          "0x93a3d7b38b7ed716fa71a835ecc98e038dca2651",
+          "0x776023a4573bd972c4c3e2a76f611d3c2bef516e",
+          "0x66dbff2ce099d19b4e8c5dc8b254ec7aeaf5e642",
+          "0x7c57a44474ddd74c055ae5ad08b3c9d22d64e50e"
+        ],
+        "length": 4,
+        "min_repeat": 10,
+        "members_with_code": 2,
+        "index": 6,
+        "labelled_members": [],
+        "explained_by_routing": false,
+        "unidentified_members": [
+          "0x93a3d7b38b7ed716fa71a835ecc98e038dca2651",
+          "0x776023a4573bd972c4c3e2a76f611d3c2bef516e",
+          "0x66dbff2ce099d19b4e8c5dc8b254ec7aeaf5e642",
+          "0x7c57a44474ddd74c055ae5ad08b3c9d22d64e50e"
+        ]
+      },
+      {
+        "accounts": [
+          "0xa4d8c89f0c20efbe54cba9e7e7a7e509056228d9",
+          "0x278d858f05b94576c1e6f73285886876ff6ef8d2",
+          "0x32fae204835e08b9374493d6b4628fd1f87dd045",
+          "0x468db9c93576c59842c10e7e2bc5e4eaf0c6771c"
+        ],
+        "length": 4,
+        "min_repeat": 10,
+        "members_with_code": 3,
+        "index": 7,
+        "labelled_members": [],
+        "explained_by_routing": false,
+        "unidentified_members": [
+          "0xa4d8c89f0c20efbe54cba9e7e7a7e509056228d9",
+          "0x278d858f05b94576c1e6f73285886876ff6ef8d2",
+          "0x32fae204835e08b9374493d6b4628fd1f87dd045",
+          "0x468db9c93576c59842c10e7e2bc5e4eaf0c6771c"
+        ]
+      },
+      {
+        "accounts": [
+          "0x7c57a44474ddd74c055ae5ad08b3c9d22d64e50e",
+          "0x13b48a16c5868972ddfabd3a6b1937766d93ebdd",
+          "0x66dbff2ce099d19b4e8c5dc8b254ec7aeaf5e642"
+        ],
+        "length": 3,
+        "min_repeat": 8,
+        "members_with_code": 1,
+        "index": 8,
+        "labelled_members": [],
+        "explained_by_routing": false,
+        "unidentified_members": [
+          "0x7c57a44474ddd74c055ae5ad08b3c9d22d64e50e",
+          "0x13b48a16c5868972ddfabd3a6b1937766d93ebdd",
+          "0x66dbff2ce099d19b4e8c5dc8b254ec7aeaf5e642"
+        ]
+      },
+      {
+        "accounts": [
+          "0x776023a4573bd972c4c3e2a76f611d3c2bef516e",
+          "0x66dbff2ce099d19b4e8c5dc8b254ec7aeaf5e642",
+          "0x7c57a44474ddd74c055ae5ad08b3c9d22d64e50e",
+          "0x13b48a16c5868972ddfabd3a6b1937766d93ebdd"
+        ],
+        "length": 4,
+        "min_repeat": 8,
+        "members_with_code": 2,
+        "index": 9,
+        "labelled_members": [],
+        "explained_by_routing": false,
+        "unidentified_members": [
+          "0x776023a4573bd972c4c3e2a76f611d3c2bef516e",
+          "0x66dbff2ce099d19b4e8c5dc8b254ec7aeaf5e642",
+          "0x7c57a44474ddd74c055ae5ad08b3c9d22d64e50e",
+          "0x13b48a16c5868972ddfabd3a6b1937766d93ebdd"
+        ]
+      },
+      {
+        "accounts": [
+          "0x776023a4573bd972c4c3e2a76f611d3c2bef516e",
+          "0x66dbff2ce099d19b4e8c5dc8b254ec7aeaf5e642",
+          "0x7c57a44474ddd74c055ae5ad08b3c9d22d64e50e",
+          "0xbd9d003e07970980127f53862ff4e74f05b12110"
+        ],
+        "length": 4,
+        "min_repeat": 7,
+        "members_with_code": 2,
+        "index": 11,
+        "labelled_members": [],
+        "explained_by_routing": false,
+        "unidentified_members": [
+          "0x776023a4573bd972c4c3e2a76f611d3c2bef516e",
+          "0x66dbff2ce099d19b4e8c5dc8b254ec7aeaf5e642",
+          "0x7c57a44474ddd74c055ae5ad08b3c9d22d64e50e",
+          "0xbd9d003e07970980127f53862ff4e74f05b12110"
+        ]
+      },
+      {
+        "accounts": [
+          "0x776023a4573bd972c4c3e2a76f611d3c2bef516e",
+          "0x66dbff2ce099d19b4e8c5dc8b254ec7aeaf5e642",
+          "0x7c57a44474ddd74c055ae5ad08b3c9d22d64e50e",
+          "0x0c564ec41caf54b0863f91a774d3fc7ffc45bbba"
+        ],
+        "length": 4,
+        "min_repeat": 6,
+        "members_with_code": 2,
+        "index": 12,
+        "labelled_members": [],
+        "explained_by_routing": false,
+        "unidentified_members": [
+          "0x776023a4573bd972c4c3e2a76f611d3c2bef516e",
+          "0x66dbff2ce099d19b4e8c5dc8b254ec7aeaf5e642",
+          "0x7c57a44474ddd74c055ae5ad08b3c9d22d64e50e",
+          "0x0c564ec41caf54b0863f91a774d3fc7ffc45bbba"
+        ]
+      },
+      {
+        "accounts": [
+          "0x776023a4573bd972c4c3e2a76f611d3c2bef516e",
+          "0x66dbff2ce099d19b4e8c5dc8b254ec7aeaf5e642",
+          "0x7c57a44474ddd74c055ae5ad08b3c9d22d64e50e",
+          "0xc74258ab32f67a2397c908d7c1f5747ebb10ff95"
+        ],
+        "length": 4,
+        "min_repeat": 6,
+        "members_with_code": 2,
+        "index": 13,
+        "labelled_members": [],
+        "explained_by_routing": false,
+        "unidentified_members": [
+          "0x776023a4573bd972c4c3e2a76f611d3c2bef516e",
+          "0x66dbff2ce099d19b4e8c5dc8b254ec7aeaf5e642",
+          "0x7c57a44474ddd74c055ae5ad08b3c9d22d64e50e",
+          "0xc74258ab32f67a2397c908d7c1f5747ebb10ff95"
+        ]
+      }
+    ]
+  }
+}
