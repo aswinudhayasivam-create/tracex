@@ -1,74 +1,75 @@
 # The Polygon run
 
-One read of real chain data, kept here so the numbers in the top-level README
-can be checked rather than believed.
+One read of real chain data, kept here so the numbers in the top-level README can
+be checked rather than believed. This file was corrected on 23 December 2026: the
+first version applied the 285 USDC floor to the total each address pair moved,
+not to each transfer. The engine applies its floor per transfer, so that version
+measured a different thing. The numbers below are the per-transfer result.
 
 ## What was read
 
 - Chain: Polygon mainnet.
 - Token: native USDC, `0x3c499c542cef5e3811e1192ce70d8cc03d5c3359`.
 - Event: `Transfer(address,address,uint256)`.
-- Blocks: 99555572 to 99556572, about 33 minutes of chain time. The fetch walks
-  `fromBlock` to `toBlock` inclusive in 100-block chunks, so the slice is one
-  block wider than the nominal 1,000. The tip when the run started was 99556572.
-- 15,210 Transfer logs. Eight were self-transfers (`from == to`) and were
-  dropped. The remaining 15,202 transfers collapse to 5,783 distinct
-  address-to-address edges over 5,037 distinct addresses.
+- Blocks: 99555572 to 99556572 inclusive, 1,001 blocks, about 33 minutes of
+  chain time. The tip when the run started was 99556572.
+- 15,221 Transfer logs. Eight were self-transfers (`from == to`) and were
+  dropped.
+- The floor of 285 USDC is applied to **each transfer**, as the engine applies
+  it. 1,157 transfers clear it, forming 744 address-to-address edges over 713
+  addresses. Dropping edges touching the zero address leaves 731 edges.
 
 ## What was found
 
-At a floor of 285 USDC (about Rs 25,000 at the time), 829 edges remain:
+From those 731 edges:
 
-- 93 candidate loops of 3 to 9 accounts.
-- 20 loops in which every hop ran at least twice.
-- 37 distinct addresses across those 20 loops: 23 carry contract code, 13 are
-  plain accounts, and 1 is the zero address, where mints and burns are recorded.
+- 55 candidate loops of 3 to 9 accounts.
+- **1 loop in which every hop ran at least twice.**
+- 3 addresses: one contract, two plain accounts.
 
-`loops.json` lists all 20 loops with their length, their minimum repeat count
-and how many members carry contract code, then all 37 addresses marked
-`contract`, `eoa` or `zero_address`.
+The one loop is `0xdc5634cb…09ac6d78e2` → `0x64cc17dd…73a25d539` →
+`0x2b0ec433…bb483e71b` → back, and it repeats three times.
 
-## What the labels found
+## What the labels say
 
-Five of the 37 addresses carry a public name tag, each read off that address's
-own page on PolygonScan on 23 December 2026:
+`0xdc5634cb…` carries a public name tag on PolygonScan, read on 23 December
+2026: **DTR: Treasury**. So the only repeated loop in this slice runs through a
+named treasury address. It is marked `explained_by_routing` in `loops.json`.
 
-| Address | Public name | Kind |
-|---|---|---|
-| `0x67366782…ab53e5cd6` | Uniswap V4: Pool Manager | router |
-| `0x3c482919…aac6fcd41c` | OKX Labs: DEX Router | router |
-| `0xfd78ee91…4ab58f5d002` | Circle CCTP: Token Minter V2 | bridge |
-| `0xdc5634cb…09ac6d78e2` | DTR: Treasury | treasury |
-| `0x00000000…0000000000` | zero address | mint and burn |
-
-Applying those labels marks **9 of the 20 loops as explained by routing**: each
-one passes money through a labelled router, bridge, treasury or the mint-and-burn
-address, so there is no ring of cooperating accounts to explain. **11 loops
-survive with no labelled infrastructure in them at all.** Those are in
-`loops.json` under `classification.no_labelled_infrastructure`, and they are the
-only ones worth arguing about.
-
-The other 32 addresses are unidentified. They are marked as such rather than
-guessed: an address is not called a router here because it behaves like one.
+**No loop in this slice survives as unexplained.** That is the honest result and
+it is a smaller result than the one this directory first published.
 
 ## What this does not show
 
-These are loops, not laundering. Repeat counts of 11, 22 and 45 look more like
-bots or exchange routing than like mule networks, and 22 addresses carry
-contract code that is still unidentified. Labelling removed the loops that were
-only routing; it does not turn the 11 that remain into evidence of crime. What
-it does is narrow the question from 20 loops to 11, and say why for the other
-nine.
+These are loops, not laundering, and nothing here has been scored. A slice of
+1,001 blocks is a small window: a ring that spans a longer period will not appear
+in it, and one that repeats more slowly than these blocks allow will not either.
+Two of the engine's eight checks need transfer timestamps and account ages that
+this slice does not carry, so the real loops are not scored at all rather than
+scored on partial data.
 
 ## Reproducing it
 
 ```bash
 pip install networkx
-python fetch_transfers.py 99555572 99556572   # writes edges.json
+python fetch_transfers.py 99555572 99556572   # writes edges.json, floor per transfer
 python find_loops.py                          # writes loops.json
 python classify_loops.py                      # applies labels.py to loops.json
 ```
 
-`edges.json` is about 620 KB and is not committed. Pass the block range above
-to reproduce this slice exactly; with no arguments the fetch starts from the
-current tip, which will give a different slice and different numbers.
+`edges.json` is not committed. Pass the block range above to reproduce this slice
+exactly; with no arguments the fetch starts from the current tip and gives a
+different slice.
+
+## Labels
+
+| Address | Public name | Kind | Source |
+|---|---|---|---|
+| `0x00000000…0000000000` | zero address | mint and burn | no contract code |
+| `0x67366782…ab53e5cd6` | Uniswap V4: Pool Manager | router | PolygonScan name tag, 23 Dec 2026 |
+| `0x3c482919…aac6fcd41c` | OKX Labs: DEX Router | router | PolygonScan name tag, 23 Dec 2026 |
+| `0xfd78ee91…4ab58f5d002` | Circle CCTP: Token Minter V2 | bridge | PolygonScan name tag, 23 Dec 2026 |
+| `0xdc5634cb…09ac6d78e2` | DTR: Treasury | treasury | PolygonScan name tag, 23 Dec 2026 |
+
+Only addresses in `labels.py` are labelled. Everything else is unidentified, and
+stays that way until someone can name a source for it.
