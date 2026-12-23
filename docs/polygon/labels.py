@@ -38,9 +38,10 @@ LABELS = {
     ),
 }
 
-# Kinds that explain a loop without any laundering story: money moving through
-# shared infrastructure, not through a ring of cooperating accounts.
-INFRASTRUCTURE = {"router", "bridge", "treasury", "mint_burn"}
+# Shared plumbing that many unrelated people use. A treasury is not in this set:
+# it is somebody's own account, so its label says who is in a loop, not why the
+# loop happens.
+INFRASTRUCTURE = {"router", "bridge", "mint_burn"}
 
 
 def label(address: str):
@@ -54,7 +55,7 @@ def is_infrastructure(address: str) -> bool:
 
 
 def explain(addresses) -> dict:
-    """Which members are labelled, and whether the loop is routing rather than a ring."""
+    """Which members are labelled, and whether any is shared infrastructure."""
     labelled = [
         {"address": a, "name": label(a)[0], "kind": label(a)[2]}
         for a in addresses
@@ -62,6 +63,6 @@ def explain(addresses) -> dict:
     ]
     return {
         "labelled_members": labelled,
-        "explained_by_routing": any(item["kind"] in INFRASTRUCTURE for item in labelled),
+        "contains_shared_infrastructure": any(item["kind"] in INFRASTRUCTURE for item in labelled),
         "unidentified_members": [a for a in addresses if not label(a)],
     }
