@@ -1,10 +1,8 @@
-"""Mark which loops are explained by public infrastructure.
+"""Mark which loops pass through shared public infrastructure.
 
-Reads loops.json, applies the labels in labels.py, and writes the classification
-back into loops.json. A loop touching a labelled router, bridge, treasury or the
-zero address is marked explained_by_routing: money passing through shared
-infrastructure, not a ring of cooperating accounts. Everything else is left
-standing, with its unidentified members named as unidentified.
+Reads loops.json, applies the labels in labels.py, and writes the result back. A
+labelled router or bridge in a loop makes ordinary routing likely. It does not
+prove it, and a loop without one is not evidence of laundering.
 """
 import json
 
@@ -15,25 +13,34 @@ PATH = "loops.json"
 
 def main():
     data = json.load(open(PATH))
+    # Start from the bare result, so running this twice gives the same file.
+    for old in ("labels", "classification", "loops_explained_by_routing",
+                "loops_with_no_labelled_infrastructure", "loops_with_shared_infrastructure",
+                "loops_without_shared_infrastructure"):
+        data.pop(old, None)
+    keep = ("accounts", "length", "min_repeat", "ordered_passes", "members_with_code")
+    data["loops"] = [{k: x[k] for k in keep if k in x} for x in data["loops"]]
     routed, survivors = [], []
     for index, loop in enumerate(data["loops"], start=1):
         info = labels.explain(loop["accounts"])
         record = dict(loop, index=index, **info)
-        (routed if info["explained_by_routing"] else survivors).append(record)
+        (routed if info["contains_shared_infrastructure"] else survivors).append(record)
 
     data["labels"] = {
         address: {"name": name, "source": source, "kind": kind}
         for address, (name, source, kind) in labels.LABELS.items()
     }
-    data["loops_explained_by_routing"] = len(routed)
-    data["loops_with_no_labelled_infrastructure"] = len(survivors)
+    data["loops_with_shared_infrastructure"] = len(routed)
+    data["loops_without_shared_infrastructure"] = len(survivors)
     data["loops"] = [dict(loop, index=index) for index, loop in enumerate(data["loops"], start=1)]
     data["classification"] = {
-        "explained_by_routing": routed,
-        "no_labelled_infrastructure": survivors,
+        "contains_shared_infrastructure": routed,
+        "without_shared_infrastructure": survivors,
     }
-    json.dump(data, open(PATH, "w"), indent=2)
-    print("explained by routing", len(routed), "| no labelled infrastructure", len(survivors))
+    with open(PATH, "w") as handle:
+        json.dump(data, handle, indent=2)
+        handle.write("\n")
+    print("with shared infrastructure", len(routed), "| without", len(survivors))
 
 
 if __name__ == "__main__":
