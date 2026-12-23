@@ -612,7 +612,7 @@ function renderDossier() {
   const box = document.getElementById("dossier");
   if (state.error) {
     box.innerHTML = '<div class="lab eyebrow">Ring radar</div><h2>The bank could not be read</h2>' +
-      '<p class="blurb">' + state.error + '</p><div class="banner bad">Try Re-scan. If it keeps failing, the demo service is asleep.</div>';
+      '<p class="blurb">' + esc(state.error) + '</p><div class="banner bad">Try Re-scan. If it keeps failing, the demo service is asleep.</div>';
     return;
   }
   if (!state.detail) {
@@ -702,7 +702,6 @@ function renderAnchor(d) {
       "<li><span>Written</span><b>" + top.how + "</b></li></ul>" +
       '<div class="actions"><button class="btn" id="verifyAnchor" type="button">Check this copy</button>' +
       '<a class="btn" href="/api/rings/' + d.summary.ring_id + '/dossier?tx=' + top.tx_hash + '">Download the dossier</a>' +
-      ((cfg.signer_configured && state.role === "supervisor") ? '<button class="btn primary" id="doAnchor" type="button">Anchor again</button>' : "") +
       "</div>";
     if (state.anchorCheck) {
       html += '<div class="banner ' + (state.anchorCheck.match ? "ok" : "bad") + '">' + esc(state.anchorCheck.text) + "</div>";
