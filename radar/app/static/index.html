@@ -20,7 +20,7 @@
   html,body{height:100%}
   body{
     background:var(--paper); color:var(--ink); font-family:var(--sans);
-    -webkit-font-smoothing:antialiased; display:grid; grid-template-rows:76px minmax(0,1fr) 40px;
+    -webkit-font-smoothing:antialiased; display:grid; grid-template-rows:76px auto minmax(0,1fr) 40px;
     padding:0 34px; min-height:100vh;
   }
   .lab{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft)}
@@ -45,6 +45,8 @@
   .rescan{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;border:1px solid var(--ink);padding:8px 14px;border-radius:2px}
   .rescan:hover{background:var(--ink);color:var(--paper)}
   .rescan[disabled]{opacity:.4;cursor:default;background:none;color:var(--ink)}
+  .intro-line{font-family:var(--mono);font-size:11px;line-height:1.55;letter-spacing:.02em;color:var(--ink-soft);padding:11px 0 0;max-width:104ch}
+  .intro-line strong{font-weight:500;color:var(--ink);letter-spacing:.08em}
 
   /* ------------------------------------------------------------------ main */
   main{display:grid;grid-template-columns:minmax(0,1fr) 452px;gap:30px;padding:20px 0 0;min-height:0}
@@ -115,7 +117,7 @@
   .check{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px dotted var(--line-soft);align-items:baseline}
   .check .t{font-size:11px;color:var(--ink);line-height:1.3}
   .check .d{display:none}
-  .missline{grid-column:1/-1;display:flex;gap:12px;justify-content:space-between;margin-top:6px;padding-top:5px;border-top:1px dotted var(--line-soft);font-family:var(--mono);font-size:9.5px;color:var(--sage);letter-spacing:.01em;line-height:1.4}
+  .missline{grid-column:1/-1;display:flex;gap:12px;justify-content:space-between;margin-top:6px;padding-top:5px;border-top:1px dotted var(--line-soft);font-family:var(--mono);font-size:9.5px;color:var(--ink-soft);letter-spacing:.01em;line-height:1.4}
   .missline span:first-child{text-transform:uppercase;letter-spacing:.12em}
   .check .p{font-family:var(--mono);font-size:11px;color:var(--moss)}
   .check.miss .t,.check.miss .p{color:var(--sage)}
@@ -166,7 +168,7 @@
 
   @media (max-width:1120px){
     main{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto}
-    body{height:auto;grid-template-rows:76px auto 40px}
+    body{height:auto;grid-template-rows:76px auto auto 40px}
     .left{grid-template-rows:520px 258px}
     .dossier{overflow:visible}
   }
@@ -176,7 +178,7 @@
   .readkey{position:static;max-width:none;background:none;border:0;padding:0;font-family:var(--mono);font-size:9.5px;line-height:1.4;letter-spacing:.02em;color:var(--ink-soft);opacity:.85}
   /* ---------------------------------------------------------- narrow screens */
   @media (max-width:760px){
-    body{padding:0 16px;grid-template-rows:auto auto auto;height:auto;align-content:start}
+    body{padding:0 16px;grid-template-rows:auto auto auto auto;height:auto;align-content:start}
     main{padding:14px 0 0;gap:18px}
     .left{grid-template-rows:auto auto;gap:16px}
 
@@ -192,6 +194,7 @@
     .rescan{grid-column:2;grid-row:2;justify-self:end;font-size:9.5px;letter-spacing:.1em;padding:7px 10px;white-space:nowrap}
     .roles{grid-column:1/-1;grid-row:3;border-left:0;padding-left:0;border-top:1px solid var(--line-soft);padding-top:7px;width:100%}
     .roles button{flex:1;text-align:center;padding:6px 0 7px;font-size:10px}
+    .intro-line{font-size:10px;padding:9px 0 0}
 
     /* radar scales to the phone width on its own viewBox */
     .field{background-size:34px 34px}
@@ -262,19 +265,21 @@
     <div class="headright">
       <div class="status"><span class="dot" id="scanDot"></span><span class="lab" id="scanStatus">Reading the bank</span></div>
       <div class="roles" role="group" aria-label="Role">
-        <button type="button" data-role="analyst" aria-pressed="true">Analyst</button>
-        <button type="button" data-role="supervisor" aria-pressed="false">Supervisor</button>
+        <button type="button" data-role="analyst" aria-pressed="true" title="Propose a takedown plan for a ring">Analyst</button>
+        <button type="button" data-role="supervisor" aria-pressed="false" title="Sign off or reject a plan someone else proposed">Supervisor</button>
       </div>
       <button class="rescan" type="button" id="rescan">Re-scan</button>
     </div>
   </header>
+
+  <p class="intro-line">Trace X reads a bank&rsquo;s transfers and finds circles of accounts passing money back to where it started. Start with the red ring, RX-01. Then press <strong>BUILD THE PLAN</strong>.</p>
 
   <main>
     <div class="left">
       <section class="field" aria-label="Bank graph">
         <div class="fieldhead">
           <span class="lab" id="fieldHead">Bank graph &middot; reading</span>
-          <span class="lab">Ring depth 1&ndash;4 hops</span>
+          <span class="lab">Ring depth 1&ndash;4 hops &middot; amounts per pass</span>
         </div>
         <div class="canvas" id="canvas"></div>
         <div class="legend"><div class="chips" id="legend"></div>
@@ -311,7 +316,7 @@
 
 <script>
 const NS = "http://www.w3.org/2000/svg";
-const state = { role:"analyst", rings:[], asOf:null, selected:null, detail:null, audit:[], account:null, busy:false, error:null };
+const state = { role:"analyst", rings:[], asOf:null, scannedAt:null, selected:null, detail:null, audit:[], anchors:[], anchorCfg:null, anchorCheck:null, account:null, busy:false, error:null };
 
 const money = (n) => "\u20B9" + Math.round(Number(n)||0).toLocaleString("en-IN");
 const shortMoney = (n) => {
@@ -545,7 +550,7 @@ function renderTape() {
   const d = state.detail;
   const members = orderedMembers(d);
   head.textContent = "Accounts in " + d.summary.ring_id;
-  meta.textContent = d.members.length + " accounts \u00B7 " + when(d.summary.first_seen) + " \u2192 " + clock(d.summary.last_seen);
+  meta.textContent = d.members.length + " accounts \u00B7 totals over " + d.summary.repeats + " passes \u00B7 transfers " + when(d.summary.first_seen) + " \u2192 " + clock(d.summary.last_seen);
   members.forEach((m) => {
     const tr = document.createElement("tr");
     tr.setAttribute("aria-selected", String(state.account === m.account_id));
@@ -641,12 +646,14 @@ function renderDossier() {
     html += '<div class="check" title="' + c.detail + '"><span class="t">' + c.label + '</span><span class="p">+' + c.points + '</span></div>';
   });
   if (d.checks.missed.length) {
-    html += '<div class="missline"><span>Missed</span><span>' +
+    html += '<div class="missline"><span>Missed \u00B7 not counted</span><span>' +
       d.checks.missed.map(c => (c.label.length > 24 ? c.key.replace(/_/g,' ') : c.label) + ' +' + c.points).join(' \u00B7 ') + '</span></div>';
   }
   html += '</div></div>';
 
   html += '<div class="sec"><div id="takedown"></div></div>';
+  html += '<div class="sec"><div class="sechead"><span class="lab">On-chain anchor</span><span class="lab" id="anchorHead">' +
+    ((state.anchors || []).length ? "written" : "not written") + '</span></div><div class="takedown" id="anchorBox"></div></div>';
   html += '<div class="actline"><span class="lab">Activity</span><span>' +
     (state.audit.length
       ? state.audit.slice(0,2).map(a => a.actor + ' ' + a.action + ' \u00B7 ' + a.ring_id + ' \u00B7 ' + clock(a.ts)).join('  /  ')
@@ -654,6 +661,85 @@ function renderDossier() {
 
   box.innerHTML = html;
   renderTakedown(d, holds);
+  renderAnchor(d);
+}
+
+/* ---------------------------------------------------------------- anchoring */
+function renderAnchor(d) {
+  const box = document.getElementById("anchorBox");
+  if (!box) return;
+  const cfg = state.anchorCfg || {};
+  const chainName = cfg.chain || "the testnet";
+  const top = (state.anchors || [])[0];
+  let html = "";
+  if (!top) {
+    html += "<p>Not anchored yet. The console hashes this dossier and writes the hash to " + chainName +
+      ", so anyone holding a copy can prove it is unchanged.</p>";
+    html += '<div class="actions"><button class="btn primary" id="doAnchor" type="button"' +
+      (cfg.signer_configured ? "" : " disabled") + ">Write the hash to " + chainName + "</button></div>";
+    if (!cfg.signer_configured) {
+      html += "<p>No signer is configured on this host, so nothing can be written from here. Checking a copy still works.</p>";
+    }
+  } else {
+    html += '<ul class="planlist">' +
+      "<li><span>Dossier SHA-256</span><b>" + String(top.digest).slice(0, 16) + "\u2026</b></li>" +
+      '<li><span>Transaction</span><b><a href="' + top.explorer + '" target="_blank" rel="noopener">' +
+        String(top.tx_hash).slice(0, 12) + "\u2026</a></b></li>" +
+      "<li><span>Written</span><b>" + top.how + "</b></li></ul>" +
+      '<div class="actions"><button class="btn" id="verifyAnchor" type="button">Check this copy</button>' +
+      (cfg.signer_configured ? '<button class="btn primary" id="doAnchor" type="button">Anchor again</button>' : "") +
+      "</div>";
+    if (state.anchorCheck) {
+      html += '<div class="banner ' + (state.anchorCheck.match ? "ok" : "bad") + '">' + state.anchorCheck.text + "</div>";
+    }
+  }
+  box.innerHTML = html;
+  const doBtn = document.getElementById("doAnchor");
+  if (doBtn) doBtn.addEventListener("click", () => anchorNow(d.summary.ring_id, doBtn));
+  const vBtn = document.getElementById("verifyAnchor");
+  if (vBtn) vBtn.addEventListener("click", () => verifyAnchor(d.summary.ring_id, vBtn));
+}
+
+async function anchorNow(ringId, btn) {
+  btn.disabled = true;
+  btn.textContent = "Writing to the chain";
+  try {
+    const out = await api("/api/rings/" + ringId + "/anchor", { method:"POST" });
+    if (out.status === "anchored") {
+      const list = await api("/api/rings/" + ringId + "/anchor");
+      state.anchors = list.anchors || [];
+      state.anchorCheck = { match: true, text: "Written. Transaction " + String(out.anchor.tx_hash).slice(0, 14) +
+        "\u2026 carries the hash of this dossier." };
+    } else if (out.status === "unsigned") {
+      state.anchorCheck = { match: false, text: "No signer is configured on this host, so nothing was written. The dossier hash is " +
+        String(out.prepared.digest).slice(0, 16) + "\u2026" };
+    } else {
+      state.anchorCheck = { match: false, text: "The write failed: " + (out.error || "unknown error") };
+    }
+  } catch (err) {
+    state.anchorCheck = { match: false, text: "The write failed: " + err.message };
+  }
+  renderDossier();
+}
+
+async function verifyAnchor(ringId, btn) {
+  btn.disabled = true;
+  btn.textContent = "Reading the chain";
+  try {
+    const out = await api("/api/rings/" + ringId + "/anchor/verify");
+    if (out.match === null) {
+      state.anchorCheck = { match: false, text: "Could not read the chain: " + (out.error || "unknown error") };
+    } else if (out.match) {
+      state.anchorCheck = { match: true, text: "The copy held here hashes to " + String(out.local_digest).slice(0, 16) +
+        "\u2026, the same hash the transaction carries. Block " + out.block + ", status " + out.chain_status + "." };
+    } else {
+      state.anchorCheck = { match: false, text: "The copy hashes to " + String(out.local_digest).slice(0, 16) +
+        "\u2026 but the transaction carries " + String(out.onchain_digest).slice(0, 16) + "\u2026. The file has changed since it was anchored." };
+    }
+  } catch (err) {
+    state.anchorCheck = { match: false, text: "Could not read the chain: " + err.message };
+  }
+  renderDossier();
 }
 
 function renderTakedown(d, holds) {
@@ -667,12 +753,12 @@ function renderTakedown(d, holds) {
 
   if (!t) {
     html += '<p>Freeze ' + holds + ' cash-out ' + (holds === 1 ? "account" : "accounts") + ', escalate ' + escalates +
-      ', verify ' + verifies + '. A hold needs a legal basis and a supervisor\u2019s signature.</p>' +
+      ', verify ' + verifies + '. A freeze needs a legal basis and a supervisor\u2019s signature.</p>' +
       '<div class="actions"><button class="btn primary" id="buildPlan" type="button">Build the plan</button></div>';
   } else {
     html += '<ul class="planlist">' +
       '<li><span>Accounts in the plan</span><b>' + t.accounts + '</b></li>' +
-      '<li><span>Holds requested</span><b>' + t.holds + '</b></li>' +
+      '<li><span>Freezes requested</span><b>' + t.holds + '</b></li>' +
       '<li><span>Legal basis</span><b>' + t.legal_basis + '</b></li>' +
       '<li><span>Proposed by</span><b>' + t.requested_by + '</b></li></ul>';
     if (t.status === "pending_approval") {
@@ -684,7 +770,7 @@ function renderTakedown(d, holds) {
         html += '<p>Switch to Supervisor in the header to sign this off. The proposer cannot sign their own plan.</p>';
       }
     } else if (t.status === "approved") {
-      html += '<div class="banner ok">Signed off by ' + t.decided_by + ' at ' + when(t.decided_at) + '. The holds can be executed.</div>';
+      html += '<div class="banner ok">Signed off by ' + t.decided_by + ' at ' + when(t.decided_at) + '. The freezes can be executed.</div>';
     } else {
       html += '<div class="banner bad">Rejected by ' + t.decided_by + ' at ' + when(t.decided_at) + '.</div>';
     }
@@ -706,7 +792,7 @@ function openPlanForm(container, ringId) {
   form.className = "planform";
   form.innerHTML =
     '<div class="field"><label for="basis">Legal basis</label>' +
-    '<input id="basis" required maxlength="300" placeholder="CrPC Sec 102 / NCRP 2026-8841"></div>' +
+    '<input id="basis" required maxlength="300" placeholder="BNSS Sec 106 / NCRP 2026-8841"></div>' +
     '<div class="field"><label for="note">Note for the supervisor</label>' +
     '<input id="note" maxlength="500" placeholder="Optional context"></div>' +
     '<div class="actions"><button class="btn primary" type="submit">Send for sign-off</button>' +
@@ -763,17 +849,21 @@ function renderAll() {
   renderDossier();
   const head = document.getElementById("fieldHead");
   if (state.rings.length) {
-    head.textContent = "Bank graph \u00B7 " + state.rings.length + " loops \u00B7 scanned " + when(state.asOf, false);
+    head.textContent = "Bank graph \u00B7 " + state.rings.length + " loops \u00B7 scanned " + when(state.scannedAt || state.asOf, false);
   }
 }
 
 async function selectRing(id) {
   state.selected = id;
   state.account = null;
+  state.anchorCheck = null;
   try {
-    const [detail, audit] = await Promise.all([ api("/api/rings/" + id), api("/api/audit") ]);
+    const [detail, audit, anchors] = await Promise.all([
+      api("/api/rings/" + id), api("/api/audit"), api("/api/rings/" + id + "/anchor")
+    ]);
     state.detail = detail;
     state.audit = audit.entries;
+    state.anchors = (anchors && anchors.anchors) || [];
   } catch (err) { state.error = err.message; }
   renderAll();
 }
@@ -790,20 +880,26 @@ function selectAccount(id) {
   }
 }
 
-async function refresh() {
+async function refresh(rescan) {
   setStatus("Reading the bank", true);
   state.error = null;
   try {
-    const data = await api("/api/rings");
+    const data = await api(rescan ? "/api/rescan" : "/api/rings", rescan ? { method:"POST" } : undefined);
     state.rings = data.rings || [];
     state.asOf = data.as_of;
+    state.scannedAt = data.scanned_at || null;
     if (!state.selected || !state.rings.some(r => r.ring_id === state.selected)) {
       state.selected = state.rings[0] ? state.rings[0].ring_id : null;
     }
     const audit = await api("/api/audit");
     state.audit = audit.entries || [];
-    if (state.selected) state.detail = await api("/api/rings/" + state.selected);
-    setStatus("Scan complete \u00B7 " + when(state.asOf), false);
+    state.anchorCfg = await api("/api/anchor");
+    if (state.selected) {
+      state.detail = await api("/api/rings/" + state.selected);
+      const held = await api("/api/rings/" + state.selected + "/anchor");
+      state.anchors = (held && held.anchors) || [];
+    }
+    setStatus("Scan complete \u00B7 " + when(state.scannedAt || state.asOf), false);
   } catch (err) {
     state.error = err.message;
     setStatus("Scan failed", false);
@@ -821,7 +917,7 @@ document.querySelectorAll(".roles button").forEach((btn) => {
 });
 document.getElementById("rescan").addEventListener("click", async (e) => {
   e.currentTarget.disabled = true;
-  await refresh();
+  await refresh(true);
   e.currentTarget.disabled = false;
 });
 
@@ -834,3 +930,4 @@ refresh();
 </script>
 </body>
 </html>
+
