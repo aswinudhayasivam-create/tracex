@@ -19,7 +19,6 @@
   "addresses_with_code": 1,
   "loops": [
     {
-      "index": 1,
       "accounts": [
         "0xdc5634cb1a95d0d2bbd4600b79dab709ac6d78e2",
         "0x64cc17dd564bd50e106ebd2fa36006f73a25d539",
@@ -28,27 +27,15 @@
       "length": 3,
       "min_repeat": 3,
       "members_with_code": 1,
-      "labelled_members": [
-        {
-          "address": "0xdc5634cb1a95d0d2bbd4600b79dab709ac6d78e2",
-          "name": "DTR: Treasury",
-          "kind": "treasury"
-        }
-      ],
-      "explained_by_routing": true,
-      "unidentified_members": [
-        "0x64cc17dd564bd50e106ebd2fa36006f73a25d539",
-        "0x2b0ec4336cf89013885e0d326bed7e2bb483e71b"
-      ]
+      "index": 1
     }
   ],
-  "loops_explained_by_routing": 1,
-  "loops_with_no_labelled_infrastructure": 0,
   "addresses": {
     "0x2b0ec4336cf89013885e0d326bed7e2bb483e71b": "eoa",
     "0x64cc17dd564bd50e106ebd2fa36006f73a25d539": "contract",
     "0xdc5634cb1a95d0d2bbd4600b79dab709ac6d78e2": "eoa"
   },
+  "note": "A repeated loop is a repeated loop. These are not confirmed as laundering.",
   "labels": {
     "0x0000000000000000000000000000000000000000": {
       "name": "Zero address",
@@ -65,16 +52,45 @@
       "source": "PolygonScan public name tag, read 23 Dec 2026",
       "kind": "router"
     },
-    "0xfd78ee919681417d192449715b2594ab58f5d002": {
-      "name": "Circle CCTP: Token Minter V2",
-      "source": "PolygonScan public name tag, read 23 Dec 2026",
-      "kind": "bridge"
-    },
     "0xdc5634cb1a95d0d2bbd4600b79dab709ac6d78e2": {
       "name": "DTR: Treasury",
       "source": "PolygonScan public name tag, read 23 Dec 2026",
       "kind": "treasury"
+    },
+    "0xfd78ee919681417d192449715b2594ab58f5d002": {
+      "name": "Circle CCTP: Token Minter V2",
+      "source": "PolygonScan public name tag, read 23 Dec 2026",
+      "kind": "bridge"
     }
   },
-  "note": "A repeated loop is a repeated loop. These are not confirmed as laundering. The one loop here runs through a labelled treasury address."
+  "loops_with_shared_infrastructure": 0,
+  "loops_without_shared_infrastructure": 1,
+  "classification": {
+    "contains_shared_infrastructure": [],
+    "without_shared_infrastructure": [
+      {
+        "accounts": [
+          "0xdc5634cb1a95d0d2bbd4600b79dab709ac6d78e2",
+          "0x64cc17dd564bd50e106ebd2fa36006f73a25d539",
+          "0x2b0ec4336cf89013885e0d326bed7e2bb483e71b"
+        ],
+        "length": 3,
+        "min_repeat": 3,
+        "members_with_code": 1,
+        "index": 1,
+        "labelled_members": [
+          {
+            "address": "0xdc5634cb1a95d0d2bbd4600b79dab709ac6d78e2",
+            "name": "DTR: Treasury",
+            "kind": "treasury"
+          }
+        ],
+        "contains_shared_infrastructure": false,
+        "unidentified_members": [
+          "0x64cc17dd564bd50e106ebd2fa36006f73a25d539",
+          "0x2b0ec4336cf89013885e0d326bed7e2bb483e71b"
+        ]
+      }
+    ]
+  }
 }
