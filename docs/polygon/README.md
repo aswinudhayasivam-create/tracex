@@ -26,16 +26,39 @@ At a floor of 285 USDC (about Rs 25,000 at the time), 829 edges remain:
 
 `loops.json` lists all 20 loops with their length, their minimum repeat count
 and how many members carry contract code, then all 37 addresses marked
-`contract`, `eoa` or `zero_address`. **No other address is labelled with an
-owner.** None has been identified yet; that is the next piece of work.
+`contract`, `eoa` or `zero_address`.
+
+## What the labels found
+
+Five of the 37 addresses carry a public name tag, each read off that address's
+own page on PolygonScan on 23 December 2026:
+
+| Address | Public name | Kind |
+|---|---|---|
+| `0x67366782…ab53e5cd6` | Uniswap V4: Pool Manager | router |
+| `0x3c482919…aac6fcd41c` | OKX Labs: DEX Router | router |
+| `0xfd78ee91…4ab58f5d002` | Circle CCTP: Token Minter V2 | bridge |
+| `0xdc5634cb…09ac6d78e2` | DTR: Treasury | treasury |
+| `0x00000000…0000000000` | zero address | mint and burn |
+
+Applying those labels marks **9 of the 20 loops as explained by routing**: each
+one passes money through a labelled router, bridge, treasury or the mint-and-burn
+address, so there is no ring of cooperating accounts to explain. **11 loops
+survive with no labelled infrastructure in them at all.** Those are in
+`loops.json` under `classification.no_labelled_infrastructure`, and they are the
+only ones worth arguing about.
+
+The other 32 addresses are unidentified. They are marked as such rather than
+guessed: an address is not called a router here because it behaves like one.
 
 ## What this does not show
 
 These are loops, not laundering. Repeat counts of 11, 22 and 45 look more like
-bots or exchange routing than like mule networks, and 23 addresses carry
-contract code we have not identified, so some are probably swap routers or
-pools. The engine finds circles that close and repeat. Telling a router from a
-mule needs labelled data this run does not have.
+bots or exchange routing than like mule networks, and 22 addresses carry
+contract code that is still unidentified. Labelling removed the loops that were
+only routing; it does not turn the 11 that remain into evidence of crime. What
+it does is narrow the question from 20 loops to 11, and say why for the other
+nine.
 
 ## Reproducing it
 
@@ -43,6 +66,7 @@ mule needs labelled data this run does not have.
 pip install networkx
 python fetch_transfers.py 99555572 99556572   # writes edges.json
 python find_loops.py                          # writes loops.json
+python classify_loops.py                      # applies labels.py to loops.json
 ```
 
 `edges.json` is about 620 KB and is not committed. Pass the block range above
