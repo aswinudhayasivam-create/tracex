@@ -78,11 +78,9 @@ here. None of it is on `main` either.
 
 ## Why it stays off `main`
 
-The nine answers prepared for the entry say these things will be built inside
-the event's 24 hours. Code written before the event cannot sit on `main` without
-making those answers false. The submission record is still empty, so the entry
-has not been filed yet; it is Irshaad's to file. Until it is filed, nothing here
-ships.
+The entry says draft code for these exists on this branch. It is not deployed
+and has not run on real data. The submission record is still empty, so the entry
+has not been filed yet; it is Irshaad's to file.
 
 Two things to weigh before merging, whatever the timing:
 
