@@ -631,7 +631,9 @@ function renderDossier() {
   html += '<div class="lab eyebrow">' + s.ring_id + ' \u00B7 ' + s.tier_label + '</div>';
   html += '<h2>A circle of ' + (words[n] || n) + ' accounts</h2>';
   html += '<p class="blurb">' + (words[n] || n).replace(/^./, c => c.toUpperCase()) +
-    ' accounts passed ' + shortMoney(s.moved_per_pass) + ' around the circle ' + (s.repeats === 2 ? 'twice' : s.repeats + ' times') + ' in ' + windowTxt + (share ? ', forwarding ' + share.detail.replace("average forwarded share ","") + ' of what they received' : '') +
+    ' accounts moved ' + shortMoney(s.moved_per_pass) + ' around the circle once in ' + windowTxt +
+    (share ? ', forwarding ' + share.detail.replace("average forwarded share ","") + ' of what they received' : '') +
+    ', and ran the same circle ' + (s.repeats === 2 ? 'twice' : s.repeats + ' times') +
     '. ' + (cashOuts ? (cashOuts === 1 ? "One account cashes out" : (words[cashOuts] ? words[cashOuts].replace(/^./, c => c.toUpperCase()) : cashOuts) + " accounts cash out") + ' to accounts outside the ring.' : 'Nothing leaves the ring.') +
     '</p>';
   html += '<div class="big"><span class="lab">Moved around the circle</span><div class="v">' + money(d.total_moved) +
