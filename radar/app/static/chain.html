@@ -40,7 +40,7 @@ get("/api/chain").then(d=>{
   document.getElementById("loops").append(...d.loops.map(card))}).catch(e=>{document.getElementById("about").textContent=e.message});
 document.getElementById("ask").addEventListener("submit",async e=>{e.preventDefault();const box=document.getElementById("answer");box.replaceChildren(el("p","Checking."));
   try{const d=await get("/api/deposit?wallet="+encodeURIComponent(document.getElementById("wallet").value));
-    const reach=d.complete?"":" Time ran out, so this covers loops of up to "+d.searched_to+" accounts only.";
+    const reach=d.complete?"":(d.hubs_skipped?" "+d.hubs_skipped+" busy account"+(d.hubs_skipped===1?" was":"s were")+" not walked through, so this is not an all-clear.":" Time ran out, so this covers loops of up to "+d.searched_to+" accounts only.");
     box.replaceChildren(el("p",(d.loops.length?"This wallet is in "+d.loops.length+" repeating loop(s).":"No repeating loop found through this wallet in this slice.")+reach),...d.loops.map(card))}
   catch(err){box.replaceChildren(el("p",err.message))}});
 </script></body></html>
