@@ -20,6 +20,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from app import chain
+from app.chainview import router as chain_router
 from app.engine import AS_OF, Bank, detect_rings, member_roles
 
 STATIC_DIR = "app/static"
@@ -564,6 +565,7 @@ def method() -> dict:
     }
 
 
+app.include_router(chain_router)
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 
