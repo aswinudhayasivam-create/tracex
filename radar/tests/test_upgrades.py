@@ -49,7 +49,7 @@ def test_out_of_time_is_never_reported_as_clear():
     assert found["complete"] is False and found["searched_to"] < 9
 
 
-def test_bot_loop_on_the_bank_is_not_frozen_on_sight():
+def test_a_bot_cadence_loop_is_frozen_like_any_other_ring():
     bank = Bank()
     m = [bank._add_account("business", age=900).id for _ in range(5)]
     for k in range(22):
@@ -58,8 +58,11 @@ def test_bot_loop_on_the_bank_is_not_frozen_on_sight():
             bank.transfers.append(Transfer(m[i], m[(i + 1) % 5], amount, at))
     rings = {frozenset(r.members): r for r in detect_rings(bank)}
     bot = rings.pop(frozenset(m))
-    assert (bot.score, bot.tier) == (78, "escalate")
+    assert (bot.score, bot.tier) == (78, "freeze")
     assert [r.tier for r in rings.values()] == ["freeze", "freeze", "escalate"]
+    # The bot rule was tried and withdrawn: nothing overrides the threshold now.
+    import app.engine as engine
+    assert not hasattr(engine, "runs_like_a_bot")
 
 
 @pytest.fixture
