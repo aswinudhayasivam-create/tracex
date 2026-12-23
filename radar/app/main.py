@@ -562,6 +562,11 @@ def method() -> dict:
             {"floor": 30, "label": "Watch"},
             {"floor": 0, "label": "No action"},
         ],
+        "freeze_needs": {
+            "rule": "A score of 70 or more freezes only if at least one check about the accounts or the money also fired. Shape alone escalates.",
+            "checks": ["Most members opened in the last four months", "Hops are round numbers"],
+            "otherwise": "Escalate: shape only, nothing corroborates it",
+        },
     }
 
 
