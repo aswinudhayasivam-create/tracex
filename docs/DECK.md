@@ -1,5 +1,8 @@
 # Trace X deck outline
 
+> **This describes the trail app, an earlier and separate product in this repo.** It is not the
+> ring radar entered for Defy27. For that, see the [top-level README](../README.md).
+
 Twelve slides, in the order that survives a judge's questions. Each slide lists what is on it and the one sentence to say.
 
 1. **Title.** Trace X: follow the money, act in proportion. Say: a fraud analyst's tool for the minutes after a scam is reported.
