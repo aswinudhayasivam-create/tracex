@@ -1,5 +1,8 @@
 # How to Explain Trace X
 
+> **This describes the trail app, an earlier and separate product in this repo.** It is not the
+> ring radar entered for Defy27. For that, see the [top-level README](../README.md).
+
 ## The One-Sentence Version
 
 Trace X traces a reported scam payment across bank accounts in seconds, scores every account on the trail, and recommends a proportional action so analysts freeze real mules without harming innocent customers.
