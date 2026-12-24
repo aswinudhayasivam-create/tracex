@@ -1,5 +1,8 @@
 # Synthetic Dataset Specification
 
+> **This describes the trail app, an earlier and separate product in this repo.** It is not the
+> ring radar entered for Defy27. For that, see the [top-level README](../README.md).
+
 > **Warning:** Nothing in this dataset is real. All 431 accounts, 3,108 transactions, user credentials, and scam narratives are synthetically generated in `backend/app/core/seed.py` (`random.Random(20261208)`) over the window **2026-11-10 00:00 IST to 2026-12-09 23:59 IST**.
 
 ## Account Groups (431 Total)
