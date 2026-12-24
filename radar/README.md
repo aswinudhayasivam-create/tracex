@@ -2,7 +2,7 @@
 
 Find the ring, not just the account.
 
-The trail demo follows one reported payment forward. Trace X starts from the other end: it reads the whole bank, finds loops of accounts that keep passing money to each other, scores each loop, and turns that into a takedown plan with a signature on it.
+The trail demo follows one reported payment forward. Trace X starts from the other end: it reads the whole bank, finds loops of accounts that keep passing money to each other, scores each loop, and turns that into a takedown plan that needs a sign-off.
 
 Same problem space, different question. A trail tool answers "where did this payment go". Trace X answers "which circles repeat, and which should a person review first".
 
@@ -33,15 +33,16 @@ Eight checks, each with fixed points. The score is the sum of what fired, out of
 | 10 | Each hop is smaller than the one before, by up to 15% |
 | 10 | The hops of one pass add up to more than ten lakh |
 | 8 | Five or more accounts in the circle |
-| 7 | Hops are round numbers |
+| 7 | Hops are round numbers (at least half of them, rounded down, are exact multiples of ₹10,000) |
 
-Tiers: **70 and above Freeze now**, 50 to 69 Escalate to fraud cell, 30 to 49 Watch, below 30 no action.
+Tiers: **70 and above Freeze now**, 50 to 69 Escalate to fraud cell, 30 to 49 Watch, below 30 no action. A score of 70 or more freezes only if the account-age check or the round-number check also fired. Otherwise it escalates, and the plan asks for no freeze.
 
-Members are classified by where the money enters and leaves the circle. An account that receives most of its ring money from outside the ring is the **entry** (verify the holder). An account that sends most of it back outside is a **cash-out** (freeze request). Everything else is a **relay** (escalate to the fraud cell).
+Members are classified by where the money enters and leaves the circle. An account that receives most of its ring money from outside the ring is the **entry** (verify the holder). An account that sends most of it back outside is a **cash-out** (freeze request, or escalate if the ring is not in the freeze tier). Everything else is a **relay** (escalate to the fraud cell).
 
 ## Honest limits
 
-- **Synthetic data.** 440 accounts and about 2,600 transfers, generated deterministically. No real bank, UPI or customer data.
+- **Synthetic data.** 441 accounts and 2,662 transfers, generated deterministically. No real bank, UPI or customer data.
+- **It can flag harmless circles.** `bench/false_positive_probe.py` builds ordinary payment circles. Old accounts paying uneven amounts no longer freeze. All ten that pay round amounts do, and so do all ten opened 60 days ago. These are circles we chose, not a false-positive rate.
 - **No model.** The ring score is eight written checks. There is no machine learning here, and the console does not claim any.
 - **It finds loops, not every kind of laundering.** A ring that never closes a circle, or that closes it across banks outside this dataset, will not appear.
 - **State lives in memory.** A restart clears plans and activity. That is deliberate for a demo: one container, no database to migrate.
