@@ -405,7 +405,7 @@ def tier_for(score: float) -> tuple[str, str]:
 # Freezing money is the one irreversible thing this console asks for, so a score
 # made only of shape is not enough for it. Every check about geometry is also
 # satisfied by an ordinary payment chain that settles in a circle: four businesses
-# paying each other monthly close fast, pass on nearly everything, repeat, shrink
+# paying each other weekly close fast, pass on nearly everything, repeat, shrink
 # and move real volume. The checks that are about the accounts and the money
 # rather than the shape are the ones that separate a business circle from a
 # laundering ring, and at least one of them has to fire before anything freezes.
@@ -441,6 +441,9 @@ def member_roles(bank: Bank, ring: Ring) -> list[dict]:
             role = "relay"
 
         action, action_label = ACTION_BY_ROLE[role]
+        # A plan never asks for more than the ring's own tier allows.
+        if action == "hold" and ring.tier != "freeze":
+            action, action_label = "escalate", "Escalate to fraud cell"
         rows.append({
             "account_id": acc_id,
             "holder": acc.holder,
