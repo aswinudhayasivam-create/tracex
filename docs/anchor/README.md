@@ -13,5 +13,8 @@ one character would break that match, so its mistakes stay in it:
 - **`per_pass_inr` and `moved_total_inr` add up every hop.** The largest single
   hop is Rs 92,000.
 
+- **The bank size is rounded.** It says 440 accounts and 2,600 transfers. The
+  generated bank has 441 and 2,662.
+
 The anchor proves the file is unchanged. It does not prove the file is right.
 Newer dossiers are version 2, without the Polygon numbers.
