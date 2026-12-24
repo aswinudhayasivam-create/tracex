@@ -1,5 +1,8 @@
 # Deploying Trace X on Render
 
+> **This describes the trail app, an earlier and separate product in this repo.** It is not the
+> ring radar entered for Defy27. For that, see the [top-level README](../README.md).
+
 Written for the repository `aswinudhayasivam-create/traceguard`. Everything below is a field value
 to paste, in the order Render asks for it.
 
