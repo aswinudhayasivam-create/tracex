@@ -8,7 +8,10 @@ A loop only counts as a ring if every hop in it has run at least twice — a
 path that closes once is ordinary business, a circle that repeats is a process.
 
 Each ring is scored out of 100 by eight written checks, each with its points
-and the number that fired or missed; nothing is hidden behind a model. Every
+and the number that fired or missed; nothing is hidden behind a model. A score
+of 70 freezes only if a check about the accounts or the amounts also fired;
+shape alone escalates. Harmless circles that use round amounts or new accounts
+can still be flagged for a freeze. Every
 account in the circle gets a role — entry, relay, or cash-out — and a proposed
 action matched to that role. The console then builds a takedown plan for the
 ring: the freezes it asks for, the legal basis, who proposed it, and a
@@ -47,8 +50,8 @@ transaction. It is kept as its own dated fact, not as evidence of the code above
 does, leaves 1,157 transfers over 731 edges. From those there are 55 candidate
 loops of 3 to 9 accounts, and **one** in which every hop repeated. It includes
 `0xdc5634cb…`, which PolygonScan labels DTR: Treasury. The label does not explain
-the loop, the other two addresses are unidentified, and we have not yet checked
-that its transfers run in time order.
+the loop, and the other two addresses are unidentified. Its transfers do run
+forward in time, three times round, so the loop is real and still unexplained.
 
 An earlier version of this run applied the floor to the total each pair moved
 rather than to each transfer, which reported 20 repeated loops. That was wrong,
