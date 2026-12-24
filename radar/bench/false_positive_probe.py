@@ -8,7 +8,7 @@ Three sets, kept separate on purpose.
    settling weekly for three weeks, amounts drifting down 2% a hop. These are the
    circles that were used to write the freeze rule, so a good result here shows
    the rule does what it was built to do and nothing more.
-2. Holdout: a different bank seed and twelve circles of six different shapes,
+2. Holdout: a different bank seed and twelve circles of varied size, timing and amount,
    built after the rule and never used to design it.
 3. Variations: two ordinary patterns, businesses paying round amounts and
    businesses opened 60 days ago.
