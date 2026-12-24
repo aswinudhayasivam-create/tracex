@@ -31,7 +31,7 @@ To use PostgreSQL instead of SQLite, set TRACEGUARD_DATABASE_URL before starting
 
 ## Demo Logins
 
-All four accounts share the password Trace X#2026:
+All four accounts share the password TraceGuard#2026:
 
 | Role | Email | Capabilities |
 | --- | --- | --- |
