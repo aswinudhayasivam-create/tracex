@@ -765,8 +765,8 @@ function renderTakedown(d, holds) {
   let html = '<h3>Takedown plan</h3>';
 
   if (!t) {
-    html += '<p>Freeze ' + holds + ' cash-out ' + (holds === 1 ? "account" : "accounts") + ', escalate ' + escalates +
-      ', verify ' + verifies + '. A freeze needs a legal basis and a supervisor\u2019s sign-off.</p>' +
+    html += '<p>' + (holds ? 'Freeze ' + holds + ' cash-out ' + (holds === 1 ? "account" : "accounts") + ', escalate ' : 'No freeze. Escalate ') + escalates +
+      ', verify ' + verifies + '. ' + (holds ? 'A freeze' : 'The plan') + ' needs a legal basis and a supervisor\u2019s sign-off.</p>' +
       '<div class="actions"><button class="btn primary" id="buildPlan" type="button">Build the plan</button></div>';
   } else {
     html += '<ul class="planlist">' +
@@ -780,7 +780,7 @@ function renderTakedown(d, holds) {
         html += '<div class="actions"><button class="btn primary" id="approvePlan" type="button">Sign off the plan</button>' +
           '<button class="btn danger" id="rejectPlan" type="button">Reject</button></div>';
       } else {
-        html += '<p>Switch to Supervisor in the header to sign this off. The proposer cannot sign their own plan.</p>';
+        html += '<p>Switch to Supervisor in the header to sign this off. Roles are a demo switch, not a login.</p>';
       }
     } else if (t.status === "approved") {
       html += '<div class="banner ok">Signed off by ' + esc(t.decided_by) + ' at ' + when(t.decided_at) + '. Nothing is sent to a bank or venue.</div>';
