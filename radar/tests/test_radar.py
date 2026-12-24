@@ -226,3 +226,34 @@ def test_a_weekly_settlement_circle_is_not_frozen():
     # The planted rings still freeze: they carry shape and a corroborating check.
     planted = [frozenset(p) for p in bank.planted]
     assert sum(1 for p in planted if rings[p].tier == "freeze") == 2
+
+
+def test_only_a_ring_in_the_freeze_tier_asks_for_a_freeze(client):
+    for row in client.get("/api/rings").json()["rings"]:
+        members = client.get(f"/api/rings/{row['ring_id']}").json()["members"]
+        asks = sum(m["needs_approval"] for m in members)
+        assert (asks > 0) == (row["tier"] == "freeze"), row["ring_id"]
+
+
+def test_a_harmless_circle_that_pays_a_supplier_is_not_asked_to_freeze():
+    from datetime import timedelta
+
+    from app.engine import member_roles
+
+    bank = Bank()
+    members = [bank._add_account("business", age=900).id for _ in range(4)]
+    supplier = bank._add_account("business", age=900).id
+    for week in range(3):
+        day = 4 + 7 * week
+        for hop in range(4):
+            amount = 487_350 * (1 - 0.02 * hop) - week * 1_000
+            at = bank._at(day, 10, 0) + timedelta(minutes=5 * hop)
+            bank.transfers.append(Transfer(members[hop], members[(hop + 1) % 4], amount, at))
+        bank.transfers.append(Transfer(members[3], supplier, 450_000.5, bank._at(day, 15, 0)))
+    bank.transfers.sort(key=lambda t: t.ts)
+
+    ring = next(r for r in detect_rings(bank) if set(r.members) == set(members))
+    roles = member_roles(bank, ring)
+    assert ring.tier == "escalate"
+    assert any(m["role"] == "cash-out" for m in roles)
+    assert not any(m["needs_approval"] for m in roles)
